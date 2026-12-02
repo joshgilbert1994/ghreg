@@ -3,8 +3,11 @@
 Meta-analyses often measure how well intervention effects persist by
 regressing follow-up effect sizes on endline effect sizes. Both effect
 sizes come from the same participants and outcomes, so their sampling
-errors are correlated, and the naive slope usually **overstates**
-persistence.
+errors are correlated. Sampling error in the endline effect size pulls
+the naive slope down, while the correlation between the two sampling
+errors pushes it up, so the naive slope can understate or overstate
+persistence. Which bias wins depends roughly on whether the sampling
+correlation is larger than the true slope.
 
 ghreg fits the Bayesian meta-regression of [Gilbert and Himmelsbach
 (2026)](https://doi.org/10.26300/87r9-qm15). The model accounts for
@@ -121,8 +124,8 @@ pages.
 
 If you use ghreg, please cite the paper:
 
-> Gilbert, J. B., & Himmelsbach, Z. (2026). *Why fadeout is (probably)
-> worse than we think: Adjusting for correlated sampling error in
+> Gilbert, J. B., & Himmelsbach, Z. (2026). *Is effect fadeout worse
+> than we think? Adjusting for correlated sampling error in
 > meta-analyses of behavioral interventions* (EdWorkingPaper
 > No. 26-1394). Annenberg Institute at Brown University.
 > <https://doi.org/10.26300/87r9-qm15>

@@ -225,10 +225,10 @@ fit the model over a grid of values with
 
 ## References
 
-Gilbert, J. B., & Himmelsbach, Z. (2026). *Why fadeout is (probably)
-worse than we think: Adjusting for correlated sampling error in
-meta-analyses of behavioral interventions* (EdWorkingPaper No. 26-1394).
-Annenberg Institute at Brown University.
+Gilbert, J. B., & Himmelsbach, Z. (2026). *Is effect fadeout worse than
+we think? Adjusting for correlated sampling error in meta-analyses of
+behavioral interventions* (EdWorkingPaper No. 26-1394). Annenberg
+Institute at Brown University.
 [doi:10.26300/87r9-qm15](https://doi.org/10.26300/87r9-qm15)
 
 ## See also
@@ -252,18 +252,18 @@ fit
 #> # A tibble: 7 × 8
 #>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1 beta        0.454     0.0914  0.273     0.625   1.00    1392.    2426.
-#> 2 alpha      -0.0381    0.0437 -0.123     0.0474  1.00    1415.    2444.
-#> 3 mu          0.444     0.0265  0.392     0.497   1.00    3265.    2605.
-#> 4 study_sd1   0.131     0.0280  0.0734    0.186   1.00    2759.    1748.
-#> 5 study_sd2   0.0587    0.0210  0.0125    0.0963  1.00    1314.     782.
-#> 6 es_sd1      0.161     0.0253  0.112     0.210   1.00    2403.    2031.
-#> 7 es_sd2      0.0373    0.0232  0.00208   0.0849  1.00    1303.    1194.
+#> 1 beta        0.456     0.0943  0.268     0.638   1.00    1320.    1823.
+#> 2 alpha      -0.0395    0.0446 -0.125     0.0497  1.00    1354.    1981.
+#> 3 mu          0.444     0.0261  0.391     0.495   1.00    3672.    2401.
+#> 4 study_sd1   0.129     0.0330  0.0565    0.189   1.00     979.     274.
+#> 5 study_sd2   0.0583    0.0218  0.00966   0.0989  1.00    1047.     457.
+#> 6 es_sd1      0.161     0.0264  0.112     0.215   1.00    1585.     971.
+#> 7 es_sd2      0.0384    0.0233  0.00193   0.0867  1.00    1672.    1190.
 coef(fit)
 #>        beta       alpha          mu   study_sd1   study_sd2      es_sd1 
-#>  0.45357769 -0.03807829  0.44407135  0.13054858  0.05866494  0.16103195 
+#>  0.45610651 -0.03947018  0.44384417  0.12878789  0.05826327  0.16097731 
 #>      es_sd2 
-#>  0.03734233 
+#>  0.03836720 
 
 # study-specific sampling correlations
 gh_reg(persist_sim, es1, se1, es2, se2, study = study, rho = rho, seed = 1)
@@ -275,11 +275,11 @@ gh_reg(persist_sim, es1, se1, es2, se2, study = study, rho = rho, seed = 1)
 #> # A tibble: 7 × 8
 #>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1 beta        0.337     0.0911  0.161     0.517  1.00     1583.    2097.
-#> 2 alpha       0.0124    0.0431 -0.0711    0.0947 1.000    1599.    1996.
-#> 3 mu          0.443     0.0269  0.389     0.497  1.00     3379.    2515.
-#> 4 study_sd1   0.139     0.0275  0.0835    0.193  1.00     2560.    1763.
-#> 5 study_sd2   0.0618    0.0212  0.0141    0.100  1.00     2046.     884.
-#> 6 es_sd1      0.162     0.0242  0.117     0.212  1.00     2354.    2240.
-#> 7 es_sd2      0.0592    0.0238  0.00818   0.102  1.00     1487.     809.
+#> 1 beta        0.334     0.0943  0.143      0.519  1.00    1330.    1925.
+#> 2 alpha       0.0137    0.0446 -0.0746     0.104  1.00    1425.    1626.
+#> 3 mu          0.444     0.0268  0.390      0.497  1.00    3370.    2748.
+#> 4 study_sd1   0.138     0.0290  0.0818     0.193  1.00    2122.    1075.
+#> 5 study_sd2   0.0615    0.0225  0.0122     0.102  1.00    1793.    1124.
+#> 6 es_sd1      0.161     0.0247  0.115      0.211  1.00    2163.    1949.
+#> 7 es_sd2      0.0584    0.0260  0.00511    0.104  1.00    1237.     567.
 ```

@@ -10,8 +10,9 @@ The endline and follow-up effect sizes usually come from the same
 participants measured with the same outcome, so their sampling errors
 are correlated. If a trial’s endline estimate is too high by chance, its
 follow-up estimate probably is too. Gilbert and Himmelsbach (2026) show
-that this correlation inflates the naive slope. ghreg fits their
-correction.
+that this correlation inflates the naive slope, while sampling error in
+the endline effect size attenuates it, so the naive slope can understate
+or overstate persistence. ghreg fits their correction.
 
 ``` r
 
@@ -61,7 +62,8 @@ head(persist_sim)
 ```
 
 The naive meta-regression, the ordinary least-squares slope used in the
-paper’s simulations, overstates persistence:
+paper’s simulations, overstates persistence here, because the sampling
+correlations (mean 0.67) are well above the true slope of 0.4:
 
 ``` r
 
@@ -355,8 +357,7 @@ relative to the heterogeneity.
 
 ## Reference
 
-Gilbert, J. B., & Himmelsbach, Z. (2026). *Why fadeout is (probably)
-worse than we think: Adjusting for correlated sampling error in
-meta-analyses of behavioral interventions* (EdWorkingPaper No. 26-1394).
-Annenberg Institute at Brown University.
-<https://doi.org/10.26300/87r9-qm15>
+Gilbert, J. B., & Himmelsbach, Z. (2026). *Is effect fadeout worse than
+we think? Adjusting for correlated sampling error in meta-analyses of
+behavioral interventions* (EdWorkingPaper No. 26-1394). Annenberg
+Institute at Brown University. <https://doi.org/10.26300/87r9-qm15>
