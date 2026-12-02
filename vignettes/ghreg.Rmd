@@ -14,7 +14,7 @@ vignette: >
 
 Meta-analyses often ask how much of an intervention's effect persists by regressing effect sizes at follow-up on effect sizes at endline. The slope, the *conditional persistence*, is the expected follow-up effect per unit of endline effect: 1 means effects fully persist and 0 means they fully fade.
 
-The endline and follow-up effect sizes usually come from the same participants measured with the same outcome, so their sampling errors are correlated. If a trial's endline estimate is too high by chance, its follow-up estimate probably is too. Gilbert and Himmelsbach (2026) show that this correlation inflates the naive slope. ghreg fits their correction.
+The endline and follow-up effect sizes usually come from the same participants measured with the same outcome, so their sampling errors are correlated. If a trial's endline estimate is too high by chance, its follow-up estimate probably is too. Gilbert and Himmelsbach (2026) show that this correlation inflates the naive slope, while sampling error in the endline effect size attenuates it, so the naive slope can understate or overstate persistence. ghreg fits their correction.
 
 
 ``` r
@@ -49,7 +49,7 @@ head(persist_sim)
 #> 6     2     6 162 0.69 0.02113377 0.1563018 -0.1415028 0.1491964 0.09026829 -0.03972559
 ```
 
-The naive meta-regression, the ordinary least-squares slope used in the paper's simulations, overstates persistence:
+The naive meta-regression, the ordinary least-squares slope used in the paper's simulations, overstates persistence here, because the sampling correlations (mean 0.67) are well above the true slope of 0.4:
 
 
 ``` r
@@ -267,4 +267,4 @@ Rather than sampling every latent effect, the Stan program integrates $\theta$, 
 
 ## Reference
 
-Gilbert, J. B., & Himmelsbach, Z. (2026). *Why fadeout is (probably) worse than we think: Adjusting for correlated sampling error in meta-analyses of behavioral interventions* (EdWorkingPaper No. 26-1394). Annenberg Institute at Brown University. <https://doi.org/10.26300/87r9-qm15>
+Gilbert, J. B., & Himmelsbach, Z. (2026). *Is effect fadeout worse than we think? Adjusting for correlated sampling error in meta-analyses of behavioral interventions* (EdWorkingPaper No. 26-1394). Annenberg Institute at Brown University. <https://doi.org/10.26300/87r9-qm15>

@@ -165,8 +165,8 @@ gh_reg(persist_sim, es1, se1, es2, se2, study = study, rho = rho, seed = 1)
 \dontshow{\}) # examplesIf}
 }
 \references{
-Gilbert, J. B., & Himmelsbach, Z. (2026). \emph{Why fadeout is
-(probably) worse than we think: Adjusting for correlated sampling error in
+Gilbert, J. B., & Himmelsbach, Z. (2026). \emph{Is effect fadeout
+worse than we think? Adjusting for correlated sampling error in
 meta-analyses of behavioral interventions} (EdWorkingPaper No. 26-1394).
 Annenberg Institute at Brown University. \doi{10.26300/87r9-qm15}
 }

@@ -1,3 +1,8 @@
+# ghreg 0.2.2
+
+* The documentation, README, and vignette now cite the paper's revised title, *Is effect fadeout worse than we think? Adjusting for correlated sampling error in meta-analyses of behavioral interventions*.
+* The package description no longer says the naive slope usually overstates persistence. Sampling error in the endline effect size attenuates the slope and correlated sampling error inflates it, so the naive slope can be too small or too large, roughly depending on whether the sampling correlation exceeds the true slope.
+
 # ghreg 0.2.1
 
 * In the two-level model (`study = NULL`, or one pair per study), the SDs are now reported as the between-study SDs `study_sd1` and `study_sd2`, as in a standard random-effects meta-analysis (the paper's tau_1 and tau_2), instead of `es_sd1` and `es_sd2`. The estimates are unchanged; `es_sd1` and `es_sd2` now appear only in the three-level model.

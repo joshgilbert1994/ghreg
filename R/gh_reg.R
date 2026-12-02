@@ -110,8 +110,8 @@
 #'       effect-size pairs within a study, given the true endline effects
 #'       (three-level model only)}}
 #'
-#' @references Gilbert, J. B., & Himmelsbach, Z. (2026). *Why fadeout is
-#'   (probably) worse than we think: Adjusting for correlated sampling error in
+#' @references Gilbert, J. B., & Himmelsbach, Z. (2026). *Is effect fadeout
+#'   worse than we think? Adjusting for correlated sampling error in
 #'   meta-analyses of behavioral interventions* (EdWorkingPaper No. 26-1394).
 #'   Annenberg Institute at Brown University. \doi{10.26300/87r9-qm15}
 #'
