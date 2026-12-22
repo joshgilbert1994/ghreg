@@ -464,15 +464,17 @@ are likely correlated as well, which the model does not account for.</p>
 <p>Rather than sampling every latent effect, the Stan program integrates
 <span class="math inline">\theta</span>, <span class="math inline">\epsilon</span>, and <span class="math inline">u</span> out analytically. Each pair contributes a
 <span class="math inline">2 \times 2</span> block and each study a
-rank-2 correction, handled with the Woodbury identity. The posterior is
-the same as that of the latent-variable program in the paper’s appendix,
-but Stan samples only the seven hyperparameters (plus any moderator
-coefficients). With moderators that interact with the endline effect,
-each pair has its own slope, so the study effects enter each pair
-through its own loading; the Woodbury step handles that the same way.
+rank-2 correction, handled with the Woodbury identity. Stan therefore
+samples only the hyperparameters: <span class="math inline">\mu</span>,
+<span class="math inline">\alpha</span>, <span class="math inline">\beta</span>, and the SDs (seven in the three-level
+model, five in the two-level model), plus any moderator coefficients.
 That makes fits fast and avoids the funnel geometry that causes
 divergent transitions when sampling error is large relative to the
-heterogeneity.</p>
+heterogeneity. Without moderators, the posterior is the same as that of
+the latent-variable program in the paper’s appendix. With moderators
+that interact with the endline effect, each pair has its own slope, so
+the study effects enter each pair through its own loading; the Woodbury
+step handles this in the same way.</p>
 </div>
 <div class="section level2">
 <h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>

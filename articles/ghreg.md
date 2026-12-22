@@ -438,14 +438,16 @@ likely correlated as well, which the model does not account for.
 Rather than sampling every latent effect, the Stan program integrates
 \theta, \epsilon, and u out analytically. Each pair contributes a 2
 \times 2 block and each study a rank-2 correction, handled with the
-Woodbury identity. The posterior is the same as that of the
-latent-variable program in the paper’s appendix, but Stan samples only
-the seven hyperparameters (plus any moderator coefficients). With
-moderators that interact with the endline effect, each pair has its own
-slope, so the study effects enter each pair through its own loading; the
-Woodbury step handles that the same way. That makes fits fast and avoids
-the funnel geometry that causes divergent transitions when sampling
-error is large relative to the heterogeneity.
+Woodbury identity. Stan therefore samples only the hyperparameters: \mu,
+\alpha, \beta, and the SDs (seven in the three-level model, five in the
+two-level model), plus any moderator coefficients. That makes fits fast
+and avoids the funnel geometry that causes divergent transitions when
+sampling error is large relative to the heterogeneity. Without
+moderators, the posterior is the same as that of the latent-variable
+program in the paper’s appendix. With moderators that interact with the
+endline effect, each pair has its own slope, so the study effects enter
+each pair through its own loading; the Woodbury step handles this in the
+same way.
 
 ## Reference
 
