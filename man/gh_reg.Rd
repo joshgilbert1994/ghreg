@@ -157,10 +157,11 @@ effect sizes from the same participants, their sampling errors are likely
 correlated as well, which the model does not account for.
 
 The latent \eqn{\theta}, \eqn{\epsilon}, and \eqn{u} are integrated out
-analytically, so Stan samples only the hyperparameters. The posterior is the
-same as that of the latent-variable program in the paper's appendix, but
-sampling is faster and free of the funnel geometry that causes divergent
-transitions when sampling error is large relative to the heterogeneity.
+analytically, so Stan samples only the hyperparameters and any moderator
+coefficients. That makes sampling fast and free of the funnel geometry that
+causes divergent transitions when sampling error is large relative to the
+heterogeneity. Without moderators, the posterior is the same as that of the
+latent-variable program in the paper's appendix.
 }
 
 \section{Moderators}{
