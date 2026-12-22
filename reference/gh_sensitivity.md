@@ -34,8 +34,10 @@ gh_sensitivity(
 
   Parameters to report: any of `"beta"`, `"alpha"`, `"mu"`,
   `"study_sd1"`, `"study_sd2"`, and, for the three-level model,
-  `"es_sd1"` and `"es_sd2"`. Every fit estimates all parameters; this
-  only chooses which rows are kept. Unknown names are an error.
+  `"es_sd1"` and `"es_sd2"`, and, with moderators, their `"beta:"`,
+  `"alpha:"`, and `"mu:"` terms, such as `"beta:peer_review"`. Every fit
+  estimates all parameters; this only chooses which rows are kept.
+  Unknown names are an error.
 
 - ci.level:
 
@@ -58,10 +60,10 @@ sens
 #> # A tibble: 4 × 10
 #>     rho term  estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
 #>   <dbl> <chr>    <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1   0   beta     0.675    0.0872   0.518     0.852  1.00    1770.    2029.
-#> 2   0.3 beta     0.609    0.0844   0.451     0.781  1.00    2255.    2347.
-#> 3   0.6 beta     0.456    0.0943   0.268     0.638  1.00    1320.    1823.
-#> 4   0.9 beta     0.205    0.101   -0.0151    0.392  1.00    1289.    1353.
+#> 1   0   beta     0.678    0.0835  0.527      0.844  1.00    2009.    2236.
+#> 2   0.3 beta     0.612    0.0835  0.451      0.782  1.00    1825.    1821.
+#> 3   0.6 beta     0.455    0.0898  0.275      0.626  1.00    1343.    1134.
+#> 4   0.9 beta     0.206    0.0968  0.00253    0.390  1.00    1325.    1518.
 #> # ℹ 1 more variable: divergences <int>
 plot(sens)
 ```

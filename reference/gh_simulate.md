@@ -21,7 +21,11 @@ gh_simulate(
   es_sd1 = 0,
   es_sd2 = 0,
   study_sd1 = 0.25,
-  study_sd2 = 0
+  study_sd2 = 0,
+  x = NULL,
+  mu_x = 0,
+  alpha_x = 0,
+  beta_x = 0
 )
 ```
 
@@ -76,11 +80,21 @@ gh_simulate(
   Between-study residual SD of the true follow-up effects, given the
   true endline effects.
 
+- x:
+
+  Optional numeric moderator: one value per study, or one per pair.
+
+- mu_x, alpha_x, beta_x:
+
+  Effects of `x` on the mean true endline effect, on the true follow-up
+  effect given the true endline effect, and on the conditional
+  persistence.
+
 ## Value
 
 A data frame with one row per pair: `study`, `es_id`, `n`, `rho`, the
-estimates `es1`, `se1`, `es2`, `se2`, and the true effects `theta1` and
-`theta2`.
+moderator `x` (if given), the estimates `es1`, `se1`, `es2`, `se2`, and
+the true effects `theta1` and `theta2`.
 
 ## Details
 
@@ -111,6 +125,14 @@ whichever level you put the variation in. To simulate data for the
 three-level model, give studies several pairs (`pairs_per_study` above
 
 1.  and set the pair-level SDs `es_sd1` or `es_sd2` above 0.
+
+To simulate a moderator, give its values in `x`, one per study or one
+per pair, and its effects in `mu_x`, `alpha_x`, and `beta_x`:
+\$\$\theta\_{1jk} = \mu + \mu_x x\_{jk} + u\_{1k} + \epsilon\_{1jk}\$\$
+\$\$\theta\_{2jk} = \alpha + \alpha_x x\_{jk} + (\beta + \beta_x
+x\_{jk})\\\theta\_{1jk} + u\_{2k} + \epsilon\_{2jk}.\$\$ These match the
+`mu:x`, `alpha:x`, and `beta:x` terms of
+`gh_reg(mods = ~ x, interact = TRUE)`.
 
 Each pair is simulated as its own trial, so sampling errors are
 independent across pairs, including pairs from the same study. In real
@@ -152,4 +174,22 @@ table(table(d3$study))
 #> 
 #>  3 
 #> 40 
+
+# a study-level dummy moderator that lowers persistence by 0.2
+dx <- gh_simulate(n_studies = 100, x = rbinom(100, 1, 0.5), beta_x = -0.2)
+head(dx)
+#>   study es_id   n rho x       es1       se1        es2       se2    theta1
+#> 1     1     1 100 0.5 1 0.8268246 0.2103167  0.1398406 0.2401678 0.8877832
+#> 2     2     2 100 0.5 1 0.6874713 0.1971181  0.1075390 0.1831460 0.7032600
+#> 3     3     3 100 0.5 0 0.6476310 0.1915480  0.1061399 0.1927847 0.3998585
+#> 4     4     4 100 0.5 1 0.6774807 0.2144424  0.2439071 0.2151534 0.7807412
+#> 5     5     5 100 0.5 0 0.4338940 0.2215114  0.3946912 0.1914561 0.1966055
+#> 6     6     6 100 0.5 1 0.4865473 0.1681021 -0.1360022 0.1632091 0.4692181
+#>       theta2
+#> 1 0.26633497
+#> 2 0.21097800
+#> 3 0.19992926
+#> 4 0.23422235
+#> 5 0.09830276
+#> 6 0.14076542
 ```

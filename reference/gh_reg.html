@@ -15,7 +15,7 @@ fade out."><meta property="og:image" content="https://joshgilbert1994.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">ghreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,8 @@ fade out.</p>
 <span>  <span class="va">se2</span>,</span>
 <span>  study <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">rho</span>,</span>
+<span>  mods <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  interact <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  prior <span class="op">=</span> <span class="fu"><a href="gh_prior.html">gh_prior</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="gh_backend.html">gh_backend</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  chains <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -97,6 +99,19 @@ effect sizes per study.</p></dd>
 <dd><p>The correlation between the sampling errors of <code>es1</code> and <code>es2</code>:
 a single number, or a vector or column with one value per pair, each in
 (-1, 1).</p></dd>
+
+
+<dt id="arg-mods">mods<a class="anchor" aria-label="anchor" href="#arg-mods"></a></dt>
+<dd><p>Optional one-sided formula of moderators, such as
+<code>~ peer_review</code> or <code>~ peer_review + design</code>, evaluated in <code>data</code>. Each
+moderator needs one value per pair; study-level moderators repeat the
+study's value on each of its pairs. See the Moderators section.</p></dd>
+
+
+<dt id="arg-interact">interact<a class="anchor" aria-label="anchor" href="#arg-interact"></a></dt>
+<dd><p>Which moderators also change the slope <code>beta</code>: <code>FALSE</code>
+(none, the default), <code>TRUE</code> (all of <code>mods</code>), or a one-sided formula with
+a subset of the terms in <code>mods</code>, such as <code>~ peer_review</code>.</p></dd>
 
 
 <dt id="arg-prior">prior<a class="anchor" aria-label="anchor" href="#arg-prior"></a></dt>
@@ -156,18 +171,35 @@ Stan program's names (<code>es_sd1</code> and <code>es_sd2</code> in the two-lev
 <dt><code>rho</code></dt>
 <dd><p>the sampling correlations used, one per pair</p></dd>
 
+<dt><code>mods</code></dt>
+<dd><p><code>NULL</code> without moderators; otherwise the moderator
+formulas and coding, used by <code><a href="gh_slopes.html">gh_slopes()</a></code></p></dd>
+
 <dt><code>divergences</code>, <code>max_treedepth</code></dt>
 <dd><p>sampler diagnostics</p></dd>
 
 </dl><p>The parameters are</p><dl><dt><code>beta</code></dt>
-<dd><p>conditional persistence</p></dd>
+<dd><p>conditional persistence (with interactions, at moderator
+values of 0)</p></dd>
+
+<dt><code>beta:&lt;moderator&gt;</code></dt>
+<dd><p>difference in conditional persistence per unit
+of the moderator (with <code>interact</code>)</p></dd>
 
 <dt><code>alpha</code></dt>
 <dd><p>mean true follow-up effect when the true endline effect
 is 0</p></dd>
 
+<dt><code>alpha:&lt;moderator&gt;</code></dt>
+<dd><p>difference in the true follow-up effect per
+unit of the moderator, holding the true endline effect fixed</p></dd>
+
 <dt><code>mu</code></dt>
 <dd><p>mean true endline effect</p></dd>
+
+<dt><code>mu:&lt;moderator&gt;</code></dt>
+<dd><p>difference in the mean true endline effect per
+unit of the moderator</p></dd>
 
 <dt><code>study_sd1</code></dt>
 <dd><p>between-study SD of the true endline effects</p></dd>
@@ -237,6 +269,37 @@ sampling is faster and free of the funnel geometry that causes divergent
 transitions when sampling error is large relative to the heterogeneity.</p>
     </div>
     <div class="section level2">
+    <h2 id="moderators">Moderators<a class="anchor" aria-label="anchor" href="#moderators"></a></h2>
+
+
+<p><code>mods</code> adds study or effect-size characteristics \(x_{jk}\), such as
+whether a study was peer reviewed, to both equations:
+$$\theta_{1jk} = \mu + x_{jk}'\gamma_1 + u_{1k} + \epsilon_{1jk}$$
+$$\theta_{2jk} = \alpha + x_{jk}'\gamma_2 + (\beta + z_{jk}'\lambda)\,\theta_{1jk} + u_{2k} + \epsilon_{2jk},$$
+where \(z_{jk}\) holds the moderators chosen by <code>interact</code> (none by
+default).</p><ul><li><p>\(\gamma_2\), reported as <code>alpha:&lt;moderator&gt;</code>, is the
+moderator's association with the true follow-up effect, holding the true
+endline effect fixed.</p></li>
+<li><p>\(\lambda\), reported as <code>beta:&lt;moderator&gt;</code>, is the difference
+in conditional persistence per unit of the moderator. With interactions,
+<code>beta</code> is the conditional persistence when every interacting moderator is
+0; <code><a href="gh_slopes.html">gh_slopes()</a></code> gives the slope at chosen moderator values.</p></li>
+<li><p>\(\gamma_1\), reported as <code>mu:&lt;moderator&gt;</code>, is the moderator's
+association with the true endline effect. It is there so that <code>alpha:</code>
+and <code>beta:</code> terms are unbiased, rather than to be interpreted: if the
+moderator is related to the endline effects and \(\gamma_1\)
+were left out, the model would shrink every endline effect toward one
+common mean, and the moderator's follow-up coefficient would pick up the
+same mix of attenuation and correlated-sampling-error bias that affects
+the naive slope.</p></li>
+</ul><p>Moderators are coded as in <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>: factors become dummy variables
+and numeric moderators enter as they are, so <code>mu</code>, <code>alpha</code>, and <code>beta</code>
+describe effects with every moderator at 0. Center numeric moderators
+first if 0 is not a meaningful value. Moderators are assumed to be measured
+without error, and the heterogeneity SDs are the same at every value of the
+moderators.</p>
+    </div>
+    <div class="section level2">
     <h2 id="the-sampling-correlation-rho">The sampling correlation <code>rho</code><a class="anchor" aria-label="anchor" href="#the-sampling-correlation-rho"></a></h2>
 
 
@@ -256,7 +319,8 @@ Annenberg Institute at Brown University. <a href="https://doi.org/10.26300/87r9-
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="gh_sensitivity.html">gh_sensitivity()</a></code> to vary <code>rho</code>, <code><a href="gh_prior.html">gh_prior()</a></code>, <code><a href="gh_simulate.html">gh_simulate()</a></code>.</p></div>
+    <div class="dont-index"><p><code><a href="gh_sensitivity.html">gh_sensitivity()</a></code> to vary <code>rho</code>, <code><a href="gh_slopes.html">gh_slopes()</a></code> for slopes at
+chosen moderator values, <code><a href="gh_prior.html">gh_prior()</a></code>, <code><a href="gh_simulate.html">gh_simulate()</a></code>.</p></div>
     </div>
 
     <div class="section level2">
@@ -272,18 +336,18 @@ Annenberg Institute at Brown University. <a href="https://doi.org/10.26300/87r9-
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 7 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> beta        0.456     0.094<span style="text-decoration: underline;">3</span>  0.268     0.638   1.00    <span style="text-decoration: underline;">1</span>320.    <span style="text-decoration: underline;">1</span>823.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> alpha      -<span style="color: #BB0000;">0.039</span><span style="color: #BB0000; text-decoration: underline;">5</span>    0.044<span style="text-decoration: underline;">6</span> -<span style="color: #BB0000;">0.125</span>     0.049<span style="text-decoration: underline;">7</span>  1.00    <span style="text-decoration: underline;">1</span>354.    <span style="text-decoration: underline;">1</span>981.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> mu          0.444     0.026<span style="text-decoration: underline;">1</span>  0.391     0.495   1.00    <span style="text-decoration: underline;">3</span>672.    <span style="text-decoration: underline;">2</span>401.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> study_sd1   0.129     0.033<span style="text-decoration: underline;">0</span>  0.056<span style="text-decoration: underline;">5</span>    0.189   1.00     979.     274.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> study_sd2   0.058<span style="text-decoration: underline;">3</span>    0.021<span style="text-decoration: underline;">8</span>  0.009<span style="text-decoration: underline;">66</span>   0.098<span style="text-decoration: underline;">9</span>  1.00    <span style="text-decoration: underline;">1</span>047.     457.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> es_sd1      0.161     0.026<span style="text-decoration: underline;">4</span>  0.112     0.215   1.00    <span style="text-decoration: underline;">1</span>585.     971.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> es_sd2      0.038<span style="text-decoration: underline;">4</span>    0.023<span style="text-decoration: underline;">3</span>  0.001<span style="text-decoration: underline;">93</span>   0.086<span style="text-decoration: underline;">7</span>  1.00    <span style="text-decoration: underline;">1</span>672.    <span style="text-decoration: underline;">1</span>190.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> beta        0.455     0.089<span style="text-decoration: underline;">8</span>  0.275     0.626   1.00    <span style="text-decoration: underline;">1</span>343.    <span style="text-decoration: underline;">1</span>134.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> alpha      -<span style="color: #BB0000;">0.038</span><span style="color: #BB0000; text-decoration: underline;">6</span>    0.043<span style="text-decoration: underline;">1</span> -<span style="color: #BB0000;">0.122</span>     0.048<span style="text-decoration: underline;">4</span>  1.00    <span style="text-decoration: underline;">1</span>370.    <span style="text-decoration: underline;">1</span>114.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> mu          0.444     0.025<span style="text-decoration: underline;">6</span>  0.393     0.494   1.00    <span style="text-decoration: underline;">3</span>475.    <span style="text-decoration: underline;">2</span>520.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> study_sd1   0.128     0.030<span style="text-decoration: underline;">4</span>  0.063<span style="text-decoration: underline;">8</span>    0.185   1.00    <span style="text-decoration: underline;">2</span>241.    <span style="text-decoration: underline;">1</span>101.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> study_sd2   0.058<span style="text-decoration: underline;">4</span>    0.021<span style="text-decoration: underline;">5</span>  0.011<span style="text-decoration: underline;">9</span>    0.099<span style="text-decoration: underline;">4</span>  1.01     959.     420.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> es_sd1      0.161     0.025<span style="text-decoration: underline;">6</span>  0.111     0.213   1.00    <span style="text-decoration: underline;">2</span>017.    <span style="text-decoration: underline;">1</span>961.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> es_sd2      0.038<span style="text-decoration: underline;">3</span>    0.023<span style="text-decoration: underline;">5</span>  0.001<span style="text-decoration: underline;">75</span>   0.086<span style="text-decoration: underline;">0</span>  1.00    <span style="text-decoration: underline;">1</span>250.     768.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        beta       alpha          mu   study_sd1   study_sd2      es_sd1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.45610651 -0.03947018  0.44384417  0.12878789  0.05826327  0.16097731 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.45505544 -0.03862604  0.44357281  0.12839166  0.05835960  0.16132593 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      es_sd2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.03836720 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.03825907 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># study-specific sampling correlations</span></span></span>
 <span class="r-in"><span><span class="fu">gh_reg</span><span class="op">(</span><span class="va">persist_sim</span>, <span class="va">es1</span>, <span class="va">se1</span>, <span class="va">es2</span>, <span class="va">se2</span>, study <span class="op">=</span> <span class="va">study</span>, rho <span class="op">=</span> <span class="va">rho</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
@@ -295,13 +359,45 @@ Annenberg Institute at Brown University. <a href="https://doi.org/10.26300/87r9-
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 7 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> beta        0.334     0.094<span style="text-decoration: underline;">3</span>  0.143      0.519  1.00    <span style="text-decoration: underline;">1</span>330.    <span style="text-decoration: underline;">1</span>925.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> alpha       0.013<span style="text-decoration: underline;">7</span>    0.044<span style="text-decoration: underline;">6</span> -<span style="color: #BB0000;">0.074</span><span style="color: #BB0000; text-decoration: underline;">6</span>     0.104  1.00    <span style="text-decoration: underline;">1</span>425.    <span style="text-decoration: underline;">1</span>626.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> mu          0.444     0.026<span style="text-decoration: underline;">8</span>  0.390      0.497  1.00    <span style="text-decoration: underline;">3</span>370.    <span style="text-decoration: underline;">2</span>748.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> study_sd1   0.138     0.029<span style="text-decoration: underline;">0</span>  0.081<span style="text-decoration: underline;">8</span>     0.193  1.00    <span style="text-decoration: underline;">2</span>122.    <span style="text-decoration: underline;">1</span>075.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> study_sd2   0.061<span style="text-decoration: underline;">5</span>    0.022<span style="text-decoration: underline;">5</span>  0.012<span style="text-decoration: underline;">2</span>     0.102  1.00    <span style="text-decoration: underline;">1</span>793.    <span style="text-decoration: underline;">1</span>124.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> es_sd1      0.161     0.024<span style="text-decoration: underline;">7</span>  0.115      0.211  1.00    <span style="text-decoration: underline;">2</span>163.    <span style="text-decoration: underline;">1</span>949.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> es_sd2      0.058<span style="text-decoration: underline;">4</span>    0.026<span style="text-decoration: underline;">0</span>  0.005<span style="text-decoration: underline;">11</span>    0.104  1.00    <span style="text-decoration: underline;">1</span>237.     567.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> beta        0.336     0.089<span style="text-decoration: underline;">5</span>  0.150     0.502   1.00    <span style="text-decoration: underline;">1</span>559.    <span style="text-decoration: underline;">2</span>274.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> alpha       0.013<span style="text-decoration: underline;">0</span>    0.042<span style="text-decoration: underline;">8</span> -<span style="color: #BB0000;">0.069</span><span style="color: #BB0000; text-decoration: underline;">5</span>    0.101   1.00    <span style="text-decoration: underline;">1</span>577.    <span style="text-decoration: underline;">2</span>238.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> mu          0.444     0.027<span style="text-decoration: underline;">0</span>  0.391     0.496   1.00    <span style="text-decoration: underline;">3</span>344.    <span style="text-decoration: underline;">2</span>633.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> study_sd1   0.139     0.028<span style="text-decoration: underline;">3</span>  0.084<span style="text-decoration: underline;">4</span>    0.196   1.00    <span style="text-decoration: underline;">2</span>431.    <span style="text-decoration: underline;">1</span>255.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> study_sd2   0.061<span style="text-decoration: underline;">5</span>    0.021<span style="text-decoration: underline;">2</span>  0.014<span style="text-decoration: underline;">6</span>    0.099<span style="text-decoration: underline;">2</span>  1.00    <span style="text-decoration: underline;">1</span>540.     757.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> es_sd1      0.161     0.024<span style="text-decoration: underline;">5</span>  0.115     0.210   1.00    <span style="text-decoration: underline;">2</span>261.    <span style="text-decoration: underline;">2</span>529.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> es_sd2      0.059<span style="text-decoration: underline;">3</span>    0.024<span style="text-decoration: underline;">0</span>  0.007<span style="text-decoration: underline;">62</span>   0.102   1.00    <span style="text-decoration: underline;">1</span>222.     687.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a moderator that shifts the effects and changes the slope</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="gh_simulate.html">gh_simulate</a></span><span class="op">(</span>n_studies <span class="op">=</span> <span class="fl">150</span>, n <span class="op">=</span> <span class="fl">200</span>, rho <span class="op">=</span> <span class="fl">0.6</span>,</span></span>
+<span class="r-in"><span>                 x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, mu_x <span class="op">=</span> <span class="fl">0.2</span>, beta_x <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_x</span> <span class="op">&lt;-</span> <span class="fu">gh_reg</span><span class="op">(</span><span class="va">d</span>, <span class="va">es1</span>, <span class="va">se1</span>, <span class="va">es2</span>, <span class="va">se2</span>, rho <span class="op">=</span> <span class="fl">0.6</span>, mods <span class="op">=</span> <span class="op">~</span> <span class="va">x</span>,</span></span>
+<span class="r-in"><span>                interact <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_x</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Gilbert-Himmelsbach persistence meta-regression</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2-level model: 150 pairs of effect sizes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sampling correlation (rho): 0.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Moderators: x</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Interacting with the endline effect: x</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Backend: rstan, 4 chains x 1000 draws; 0 divergent transitions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 8 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> beta        0.517     0.055<span style="text-decoration: underline;">6</span>  0.408     0.628   1.00    <span style="text-decoration: underline;">1</span>632.    <span style="text-decoration: underline;">1</span>971.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> beta:x     -<span style="color: #BB0000;">0.106</span>     0.083<span style="text-decoration: underline;">3</span> -<span style="color: #BB0000;">0.270</span>     0.057<span style="text-decoration: underline;">1</span>  1.00    <span style="text-decoration: underline;">1</span>513.    <span style="text-decoration: underline;">2</span>027.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> alpha      -<span style="color: #BB0000;">0.019</span><span style="color: #BB0000; text-decoration: underline;">0</span>    0.031<span style="text-decoration: underline;">5</span> -<span style="color: #BB0000;">0.080</span><span style="color: #BB0000; text-decoration: underline;">2</span>    0.043<span style="text-decoration: underline;">4</span>  1.00    <span style="text-decoration: underline;">1</span>626.    <span style="text-decoration: underline;">2</span>223.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> alpha:x    -<span style="color: #BB0000;">0.070</span><span style="color: #BB0000; text-decoration: underline;">9</span>    0.055<span style="text-decoration: underline;">7</span> -<span style="color: #BB0000;">0.181</span>     0.035<span style="text-decoration: underline;">4</span>  1.00    <span style="text-decoration: underline;">1</span>619.    <span style="text-decoration: underline;">2</span>152.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> mu          0.508     0.033<span style="text-decoration: underline;">0</span>  0.442     0.570   1.00    <span style="text-decoration: underline;">2</span>732.    <span style="text-decoration: underline;">2</span>716.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> mu:x        0.186     0.049<span style="text-decoration: underline;">4</span>  0.089<span style="text-decoration: underline;">6</span>    0.284   1.00    <span style="text-decoration: underline;">2</span>608.    <span style="text-decoration: underline;">2</span>698.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> study_sd1   0.266     0.019<span style="text-decoration: underline;">6</span>  0.229     0.307   1.00    <span style="text-decoration: underline;">2</span>826.    <span style="text-decoration: underline;">2</span>829.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span> study_sd2   0.030<span style="text-decoration: underline;">9</span>    0.018<span style="text-decoration: underline;">2</span>  0.001<span style="text-decoration: underline;">61</span>   0.067<span style="text-decoration: underline;">4</span>  1.00    <span style="text-decoration: underline;">1</span>364.     777.</span>
+<span class="r-in"><span><span class="fu"><a href="gh_slopes.html">gh_slopes</a></span><span class="op">(</span><span class="va">fit_x</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       x estimate std.error ci.lower ci.upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     0    0.517    0.055<span style="text-decoration: underline;">6</span>    0.408    0.628</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     1    0.411    0.062<span style="text-decoration: underline;">6</span>    0.287    0.535</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

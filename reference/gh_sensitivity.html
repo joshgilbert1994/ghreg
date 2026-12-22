@@ -11,7 +11,7 @@ outcome across time is unknown. The Stan model is compiled once and reused."><me
 
     <a class="navbar-brand me-2" href="../index.html">ghreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,8 +69,10 @@ to every pair of effect sizes.</p></dd>
 <dt id="arg-parameters">parameters<a class="anchor" aria-label="anchor" href="#arg-parameters"></a></dt>
 <dd><p>Parameters to report: any of <code>"beta"</code>, <code>"alpha"</code>, <code>"mu"</code>,
 <code>"study_sd1"</code>, <code>"study_sd2"</code>, and, for the three-level model, <code>"es_sd1"</code>
-and <code>"es_sd2"</code>. Every fit estimates all parameters; this only chooses
-which rows are kept. Unknown names are an error.</p></dd>
+and <code>"es_sd2"</code>, and, with moderators, their <code>"beta:"</code>, <code>"alpha:"</code>,
+and <code>"mu:"</code> terms, such as <code>"beta:peer_review"</code>. Every fit estimates all
+parameters; this only chooses which rows are kept. Unknown names are an
+error.</p></dd>
 
 
 <dt id="arg-ci-level">ci.level<a class="anchor" aria-label="anchor" href="#arg-ci-level"></a></dt>
@@ -93,10 +95,10 @@ divergent transitions. Plot it with <code><a href="plot.gh_sensitivity.html">plo
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     rho term  estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>   0   beta     0.675    0.087<span style="text-decoration: underline;">2</span>   0.518     0.852  1.00    <span style="text-decoration: underline;">1</span>770.    <span style="text-decoration: underline;">2</span>029.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>   0.3 beta     0.609    0.084<span style="text-decoration: underline;">4</span>   0.451     0.781  1.00    <span style="text-decoration: underline;">2</span>255.    <span style="text-decoration: underline;">2</span>347.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>   0.6 beta     0.456    0.094<span style="text-decoration: underline;">3</span>   0.268     0.638  1.00    <span style="text-decoration: underline;">1</span>320.    <span style="text-decoration: underline;">1</span>823.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>   0.9 beta     0.205    0.101   -<span style="color: #BB0000;">0.015</span><span style="color: #BB0000; text-decoration: underline;">1</span>    0.392  1.00    <span style="text-decoration: underline;">1</span>289.    <span style="text-decoration: underline;">1</span>353.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>   0   beta     0.678    0.083<span style="text-decoration: underline;">5</span>  0.527      0.844  1.00    <span style="text-decoration: underline;">2</span>009.    <span style="text-decoration: underline;">2</span>236.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>   0.3 beta     0.612    0.083<span style="text-decoration: underline;">5</span>  0.451      0.782  1.00    <span style="text-decoration: underline;">1</span>825.    <span style="text-decoration: underline;">1</span>821.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>   0.6 beta     0.455    0.089<span style="text-decoration: underline;">8</span>  0.275      0.626  1.00    <span style="text-decoration: underline;">1</span>343.    <span style="text-decoration: underline;">1</span>134.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>   0.9 beta     0.206    0.096<span style="text-decoration: underline;">8</span>  0.002<span style="text-decoration: underline;">53</span>    0.390  1.00    <span style="text-decoration: underline;">1</span>325.    <span style="text-decoration: underline;">1</span>518.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: divergences &lt;int&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sens</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="gh_sensitivity-1.png" alt="" width="700" height="433"></span>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ghreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,21 @@
       <small>Source: <a href="https://github.com/joshgilbert1994/ghreg/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="ghreg-030">ghreg 0.3.0<a class="anchor" aria-label="anchor" href="#ghreg-030"></a></h2>
+<ul><li>
+<code><a href="../reference/gh_reg.html">gh_reg()</a></code> gains <code>mods</code>, a one-sided formula of moderators such as <code>~ peer_review</code>, coded as in <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. Each moderator shifts the true endline effects (<code>mu:&lt;moderator&gt;</code>) and the true follow-up effects given the true endline effects (<code>alpha:&lt;moderator&gt;</code>). The endline term keeps the follow-up terms unbiased when a moderator is related to endline effects.</li>
+<li>
+<code><a href="../reference/gh_reg.html">gh_reg()</a></code> also gains <code>interact</code>: <code>TRUE</code> lets every moderator change the conditional persistence (<code>beta:&lt;moderator&gt;</code>), and a formula such as <code>~ peer_review</code> chooses a subset. The default, <code>FALSE</code>, keeps one slope.</li>
+<li>New <code><a href="../reference/gh_slopes.html">gh_slopes()</a></code> summarizes the conditional persistence at chosen moderator values, by default at each combination of the interacting moderators’ values in the data.</li>
+<li>
+<code><a href="../reference/gh_prior.html">gh_prior()</a></code> gains <code>mods</code>, the normal prior on the moderator coefficients (default normal(0, 1)).</li>
+<li>
+<code><a href="../reference/gh_sensitivity.html">gh_sensitivity()</a></code> accepts moderator terms in <code>parameters</code>, such as <code>"beta:peer_review"</code>, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> labels them.</li>
+<li>
+<code><a href="../reference/gh_simulate.html">gh_simulate()</a></code> gains <code>x</code>, <code>mu_x</code>, <code>alpha_x</code>, and <code>beta_x</code> to simulate a moderator. Without <code>x</code>, the simulated data are unchanged.</li>
+<li>The Stan program now lets each pair have its own slope. Without moderators the model and posterior are the same as before, but the arithmetic is reordered, so draws from a given seed differ slightly from earlier versions.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="ghreg-022">ghreg 0.2.2<a class="anchor" aria-label="anchor" href="#ghreg-022"></a></h2>
 <ul><li>The documentation, README, and vignette now cite the paper’s revised title, <em>Is effect fadeout worse than we think? Adjusting for correlated sampling error in meta-analyses of behavioral interventions</em>.</li>

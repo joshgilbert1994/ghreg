@@ -17,7 +17,7 @@ correlated by (approximately) rho."><meta property="og:image" content="https://j
 
     <a class="navbar-brand me-2" href="../index.html">ghreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,11 @@ correlated by (approximately) <code>rho</code>.</p>
 <span>  es_sd1 <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  es_sd2 <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  study_sd1 <span class="op">=</span> <span class="fl">0.25</span>,</span>
-<span>  study_sd2 <span class="op">=</span> <span class="fl">0</span></span>
+<span>  study_sd2 <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  x <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  mu_x <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  alpha_x <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  beta_x <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -122,12 +126,22 @@ pairs within a study, given the true endline effects.</p></dd>
 <dd><p>Between-study residual SD of the true follow-up effects,
 given the true endline effects.</p></dd>
 
+
+<dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
+<dd><p>Optional numeric moderator: one value per study, or one per pair.</p></dd>
+
+
+<dt id="arg-mu-x-alpha-x-beta-x">mu_x, alpha_x, beta_x<a class="anchor" aria-label="anchor" href="#arg-mu-x-alpha-x-beta-x"></a></dt>
+<dd><p>Effects of <code>x</code> on the mean true endline effect,
+on the true follow-up effect given the true endline effect, and on the
+conditional persistence.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per pair: <code>study</code>, <code>es_id</code>, <code>n</code>, <code>rho</code>,
-the estimates <code>es1</code>, <code>se1</code>, <code>es2</code>, <code>se2</code>, and the true effects <code>theta1</code>
-and <code>theta2</code>.</p>
+the moderator <code>x</code> (if given), the estimates <code>es1</code>, <code>se1</code>, <code>es2</code>, <code>se2</code>,
+and the true effects <code>theta1</code> and <code>theta2</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -153,7 +167,13 @@ two-level model's SDs as <code>study_sd1</code> and <code>study_sd2</code>: with
 study, only the total SD at each time is identified, so a two-level fit
 estimates \(\sqrt{\sigma_{S1}^2 + \sigma_{E1}^2}\) whichever level you put the variation in. To simulate data for
 the three-level model, give studies several pairs (<code>pairs_per_study</code> above</p><ol><li><p>and set the pair-level SDs <code>es_sd1</code> or <code>es_sd2</code> above 0.</p></li>
-</ol><p>Each pair is simulated as its own trial, so sampling errors are independent
+</ol><p>To simulate a moderator, give its values in <code>x</code>, one per study or one per
+pair, and its effects in <code>mu_x</code>, <code>alpha_x</code>, and <code>beta_x</code>:
+$$\theta_{1jk} = \mu + \mu_x x_{jk} + u_{1k} + \epsilon_{1jk}$$
+$$\theta_{2jk} = \alpha + \alpha_x x_{jk} + (\beta + \beta_x x_{jk})\,\theta_{1jk} + u_{2k} + \epsilon_{2jk}.$$
+These match the <code>mu:x</code>, <code>alpha:x</code>, and <code>beta:x</code> terms of
+<code>gh_reg(mods = ~ x, interact = TRUE)</code>.</p>
+<p>Each pair is simulated as its own trial, so sampling errors are independent
 across pairs, including pairs from the same study. In real meta-analyses,
 several effect sizes from one study often share participants, so their
 sampling errors are correlated; neither <code>gh_simulate()</code> nor <code><a href="gh_reg.html">gh_reg()</a></code>
@@ -191,6 +211,24 @@ models that.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  3 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 40 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a study-level dummy moderator that lowers persistence by 0.2</span></span></span>
+<span class="r-in"><span><span class="va">dx</span> <span class="op">&lt;-</span> <span class="fu">gh_simulate</span><span class="op">(</span>n_studies <span class="op">=</span> <span class="fl">100</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, beta_x <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dx</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   study es_id   n rho x       es1       se1        es2       se2    theta1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1     1 100 0.5 1 0.8268246 0.2103167  0.1398406 0.2401678 0.8877832</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2     2 100 0.5 1 0.6874713 0.1971181  0.1075390 0.1831460 0.7032600</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3     3 100 0.5 0 0.6476310 0.1915480  0.1061399 0.1927847 0.3998585</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4     4 100 0.5 1 0.6774807 0.2144424  0.2439071 0.2151534 0.7807412</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5     5 100 0.5 0 0.4338940 0.2215114  0.3946912 0.1914561 0.1966055</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6     6 100 0.5 1 0.4865473 0.1681021 -0.1360022 0.1632091 0.4692181</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       theta2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.26633497</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.21097800</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.19992926</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.23422235</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.09830276</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.14076542</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

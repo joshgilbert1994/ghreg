@@ -140,6 +140,8 @@ If you use ghreg, please cite the paper:
   : Persistence meta-regression adjusted for correlated sampling error
 - [`gh_sensitivity()`](https://joshgilbert1994.github.io/ghreg/reference/gh_sensitivity.md)
   : Sensitivity of conditional persistence to the sampling correlation
+- [`gh_slopes()`](https://joshgilbert1994.github.io/ghreg/reference/gh_slopes.md)
+  : Conditional persistence at chosen moderator values
 - [`plot(`*`<gh_sensitivity>`*`)`](https://joshgilbert1994.github.io/ghreg/reference/plot.gh_sensitivity.md)
   : Plot a sensitivity analysis
 - [`gh_prior()`](https://joshgilbert1994.github.io/ghreg/reference/gh_prior.md)

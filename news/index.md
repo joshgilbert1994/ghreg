@@ -1,5 +1,40 @@
 # Changelog
 
+## ghreg 0.3.0
+
+- [`gh_reg()`](https://joshgilbert1994.github.io/ghreg/reference/gh_reg.md)
+  gains `mods`, a one-sided formula of moderators such as
+  `~ peer_review`, coded as in
+  [`lm()`](https://rdrr.io/r/stats/lm.html). Each moderator shifts the
+  true endline effects (`mu:<moderator>`) and the true follow-up effects
+  given the true endline effects (`alpha:<moderator>`). The endline term
+  keeps the follow-up terms unbiased when a moderator is related to
+  endline effects.
+- [`gh_reg()`](https://joshgilbert1994.github.io/ghreg/reference/gh_reg.md)
+  also gains `interact`: `TRUE` lets every moderator change the
+  conditional persistence (`beta:<moderator>`), and a formula such as
+  `~ peer_review` chooses a subset. The default, `FALSE`, keeps one
+  slope.
+- New
+  [`gh_slopes()`](https://joshgilbert1994.github.io/ghreg/reference/gh_slopes.md)
+  summarizes the conditional persistence at chosen moderator values, by
+  default at each combination of the interacting moderators’ values in
+  the data.
+- [`gh_prior()`](https://joshgilbert1994.github.io/ghreg/reference/gh_prior.md)
+  gains `mods`, the normal prior on the moderator coefficients (default
+  normal(0, 1)).
+- [`gh_sensitivity()`](https://joshgilbert1994.github.io/ghreg/reference/gh_sensitivity.md)
+  accepts moderator terms in `parameters`, such as `"beta:peer_review"`,
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) labels
+  them.
+- [`gh_simulate()`](https://joshgilbert1994.github.io/ghreg/reference/gh_simulate.md)
+  gains `x`, `mu_x`, `alpha_x`, and `beta_x` to simulate a moderator.
+  Without `x`, the simulated data are unchanged.
+- The Stan program now lets each pair have its own slope. Without
+  moderators the model and posterior are the same as before, but the
+  arithmetic is reordered, so draws from a given seed differ slightly
+  from earlier versions.
+
 ## ghreg 0.2.2
 
 - The documentation, README, and vignette now cite the paper’s revised

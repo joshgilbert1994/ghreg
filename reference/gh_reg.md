@@ -17,6 +17,8 @@ gh_reg(
   se2,
   study = NULL,
   rho,
+  mods = NULL,
+  interact = FALSE,
   prior = gh_prior(),
   backend = gh_backend(),
   chains = 4,
@@ -54,6 +56,19 @@ gh_reg(
   The correlation between the sampling errors of `es1` and `es2`: a
   single number, or a vector or column with one value per pair, each in
   (-1, 1).
+
+- mods:
+
+  Optional one-sided formula of moderators, such as `~ peer_review` or
+  `~ peer_review + design`, evaluated in `data`. Each moderator needs
+  one value per pair; study-level moderators repeat the study's value on
+  each of its pairs. See the Moderators section.
+
+- interact:
+
+  Which moderators also change the slope `beta`: `FALSE` (none, the
+  default), `TRUE` (all of `mods`), or a one-sided formula with a subset
+  of the terms in `mods`, such as `~ peer_review`.
 
 - prior:
 
@@ -125,6 +140,12 @@ An object of class `gh_reg` with elements
 
   the sampling correlations used, one per pair
 
+- `mods`:
+
+  `NULL` without moderators; otherwise the moderator formulas and
+  coding, used by
+  [`gh_slopes()`](https://joshgilbert1994.github.io/ghreg/reference/gh_slopes.md)
+
 - `divergences`, `max_treedepth`:
 
   sampler diagnostics
@@ -133,15 +154,29 @@ The parameters are
 
 - `beta`:
 
-  conditional persistence
+  conditional persistence (with interactions, at moderator values of 0)
+
+- `beta:<moderator>`:
+
+  difference in conditional persistence per unit of the moderator (with
+  `interact`)
 
 - `alpha`:
 
   mean true follow-up effect when the true endline effect is 0
 
+- `alpha:<moderator>`:
+
+  difference in the true follow-up effect per unit of the moderator,
+  holding the true endline effect fixed
+
 - `mu`:
 
   mean true endline effect
+
+- `mu:<moderator>`:
+
+  difference in the mean true endline effect per unit of the moderator
 
 - `study_sd1`:
 
@@ -213,6 +248,43 @@ but sampling is faster and free of the funnel geometry that causes
 divergent transitions when sampling error is large relative to the
 heterogeneity.
 
+## Moderators
+
+`mods` adds study or effect-size characteristics \\x\_{jk}\\, such as
+whether a study was peer reviewed, to both equations: \$\$\theta\_{1jk}
+= \mu + x\_{jk}'\gamma_1 + u\_{1k} + \epsilon\_{1jk}\$\$
+\$\$\theta\_{2jk} = \alpha + x\_{jk}'\gamma_2 + (\beta +
+z\_{jk}'\lambda)\\\theta\_{1jk} + u\_{2k} + \epsilon\_{2jk},\$\$ where
+\\z\_{jk}\\ holds the moderators chosen by `interact` (none by default).
+
+- \\\gamma_2\\, reported as `alpha:<moderator>`, is the moderator's
+  association with the true follow-up effect, holding the true endline
+  effect fixed.
+
+- \\\lambda\\, reported as `beta:<moderator>`, is the difference in
+  conditional persistence per unit of the moderator. With interactions,
+  `beta` is the conditional persistence when every interacting moderator
+  is 0;
+  [`gh_slopes()`](https://joshgilbert1994.github.io/ghreg/reference/gh_slopes.md)
+  gives the slope at chosen moderator values.
+
+- \\\gamma_1\\, reported as `mu:<moderator>`, is the moderator's
+  association with the true endline effect. It is there so that `alpha:`
+  and `beta:` terms are unbiased, rather than to be interpreted: if the
+  moderator is related to the endline effects and \\\gamma_1\\ were left
+  out, the model would shrink every endline effect toward one common
+  mean, and the moderator's follow-up coefficient would pick up the same
+  mix of attenuation and correlated-sampling-error bias that affects the
+  naive slope.
+
+Moderators are coded as in
+[`stats::lm()`](https://rdrr.io/r/stats/lm.html): factors become dummy
+variables and numeric moderators enter as they are, so `mu`, `alpha`,
+and `beta` describe effects with every moderator at 0. Center numeric
+moderators first if 0 is not a meaningful value. Moderators are assumed
+to be measured without error, and the heterogeneity SDs are the same at
+every value of the moderators.
+
 ## The sampling correlation `rho`
 
 For a difference in means with a constant treatment effect, the
@@ -235,6 +307,8 @@ Institute at Brown University.
 
 [`gh_sensitivity()`](https://joshgilbert1994.github.io/ghreg/reference/gh_sensitivity.md)
 to vary `rho`,
+[`gh_slopes()`](https://joshgilbert1994.github.io/ghreg/reference/gh_slopes.md)
+for slopes at chosen moderator values,
 [`gh_prior()`](https://joshgilbert1994.github.io/ghreg/reference/gh_prior.md),
 [`gh_simulate()`](https://joshgilbert1994.github.io/ghreg/reference/gh_simulate.md).
 
@@ -252,18 +326,18 @@ fit
 #> # A tibble: 7 × 8
 #>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1 beta        0.456     0.0943  0.268     0.638   1.00    1320.    1823.
-#> 2 alpha      -0.0395    0.0446 -0.125     0.0497  1.00    1354.    1981.
-#> 3 mu          0.444     0.0261  0.391     0.495   1.00    3672.    2401.
-#> 4 study_sd1   0.129     0.0330  0.0565    0.189   1.00     979.     274.
-#> 5 study_sd2   0.0583    0.0218  0.00966   0.0989  1.00    1047.     457.
-#> 6 es_sd1      0.161     0.0264  0.112     0.215   1.00    1585.     971.
-#> 7 es_sd2      0.0384    0.0233  0.00193   0.0867  1.00    1672.    1190.
+#> 1 beta        0.455     0.0898  0.275     0.626   1.00    1343.    1134.
+#> 2 alpha      -0.0386    0.0431 -0.122     0.0484  1.00    1370.    1114.
+#> 3 mu          0.444     0.0256  0.393     0.494   1.00    3475.    2520.
+#> 4 study_sd1   0.128     0.0304  0.0638    0.185   1.00    2241.    1101.
+#> 5 study_sd2   0.0584    0.0215  0.0119    0.0994  1.01     959.     420.
+#> 6 es_sd1      0.161     0.0256  0.111     0.213   1.00    2017.    1961.
+#> 7 es_sd2      0.0383    0.0235  0.00175   0.0860  1.00    1250.     768.
 coef(fit)
 #>        beta       alpha          mu   study_sd1   study_sd2      es_sd1 
-#>  0.45610651 -0.03947018  0.44384417  0.12878789  0.05826327  0.16097731 
+#>  0.45505544 -0.03862604  0.44357281  0.12839166  0.05835960  0.16132593 
 #>      es_sd2 
-#>  0.03836720 
+#>  0.03825907 
 
 # study-specific sampling correlations
 gh_reg(persist_sim, es1, se1, es2, se2, study = study, rho = rho, seed = 1)
@@ -275,11 +349,43 @@ gh_reg(persist_sim, es1, se1, es2, se2, study = study, rho = rho, seed = 1)
 #> # A tibble: 7 × 8
 #>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1 beta        0.334     0.0943  0.143      0.519  1.00    1330.    1925.
-#> 2 alpha       0.0137    0.0446 -0.0746     0.104  1.00    1425.    1626.
-#> 3 mu          0.444     0.0268  0.390      0.497  1.00    3370.    2748.
-#> 4 study_sd1   0.138     0.0290  0.0818     0.193  1.00    2122.    1075.
-#> 5 study_sd2   0.0615    0.0225  0.0122     0.102  1.00    1793.    1124.
-#> 6 es_sd1      0.161     0.0247  0.115      0.211  1.00    2163.    1949.
-#> 7 es_sd2      0.0584    0.0260  0.00511    0.104  1.00    1237.     567.
+#> 1 beta        0.336     0.0895  0.150     0.502   1.00    1559.    2274.
+#> 2 alpha       0.0130    0.0428 -0.0695    0.101   1.00    1577.    2238.
+#> 3 mu          0.444     0.0270  0.391     0.496   1.00    3344.    2633.
+#> 4 study_sd1   0.139     0.0283  0.0844    0.196   1.00    2431.    1255.
+#> 5 study_sd2   0.0615    0.0212  0.0146    0.0992  1.00    1540.     757.
+#> 6 es_sd1      0.161     0.0245  0.115     0.210   1.00    2261.    2529.
+#> 7 es_sd2      0.0593    0.0240  0.00762   0.102   1.00    1222.     687.
+
+# a moderator that shifts the effects and changes the slope
+set.seed(2)
+d <- gh_simulate(n_studies = 150, n = 200, rho = 0.6,
+                 x = rbinom(150, 1, 0.5), mu_x = 0.2, beta_x = -0.2)
+fit_x <- gh_reg(d, es1, se1, es2, se2, rho = 0.6, mods = ~ x,
+                interact = TRUE, seed = 1)
+fit_x
+#> Gilbert-Himmelsbach persistence meta-regression
+#> 2-level model: 150 pairs of effect sizes
+#> Sampling correlation (rho): 0.6
+#> Moderators: x
+#> Interacting with the endline effect: x
+#> Backend: rstan, 4 chains x 1000 draws; 0 divergent transitions
+#> 
+#> # A tibble: 8 × 8
+#>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
+#>   <chr>        <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
+#> 1 beta        0.517     0.0556  0.408     0.628   1.00    1632.    1971.
+#> 2 beta:x     -0.106     0.0833 -0.270     0.0571  1.00    1513.    2027.
+#> 3 alpha      -0.0190    0.0315 -0.0802    0.0434  1.00    1626.    2223.
+#> 4 alpha:x    -0.0709    0.0557 -0.181     0.0354  1.00    1619.    2152.
+#> 5 mu          0.508     0.0330  0.442     0.570   1.00    2732.    2716.
+#> 6 mu:x        0.186     0.0494  0.0896    0.284   1.00    2608.    2698.
+#> 7 study_sd1   0.266     0.0196  0.229     0.307   1.00    2826.    2829.
+#> 8 study_sd2   0.0309    0.0182  0.00161   0.0674  1.00    1364.     777.
+gh_slopes(fit_x)
+#> # A tibble: 2 × 5
+#>       x estimate std.error ci.lower ci.upper
+#>   <int>    <dbl>     <dbl>    <dbl>    <dbl>
+#> 1     0    0.517    0.0556    0.408    0.628
+#> 2     1    0.411    0.0626    0.287    0.535
 ```

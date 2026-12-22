@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ghreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,13 +169,13 @@ data are simulated, so we pass the column:</p>
 <span><span class="co">#&gt; # A tibble: 7 × 8</span></span>
 <span><span class="co">#&gt;   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 beta        0.334     0.0908  0.149      0.503  1.00    1220.    1624.</span></span>
-<span><span class="co">#&gt; 2 alpha       0.0139    0.0433 -0.0672     0.103  1.00    1266.    1752.</span></span>
-<span><span class="co">#&gt; 3 mu          0.444     0.0268  0.391      0.496  1.00    3036.    2288.</span></span>
-<span><span class="co">#&gt; 4 study_sd1   0.139     0.0290  0.0815     0.196  1.00    3042.    1628.</span></span>
-<span><span class="co">#&gt; 5 study_sd2   0.0621    0.0221  0.0106     0.104  1.01    1209.     552.</span></span>
-<span><span class="co">#&gt; 6 es_sd1      0.161     0.0241  0.116      0.210  1.00    2106.    2258.</span></span>
-<span><span class="co">#&gt; 7 es_sd2      0.0580    0.0251  0.00359    0.104  1.00     943.     468.</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 beta        0.336     0.0899  0.157     0.511   1.00    1461.    2052.</span></span>
+<span><span class="co">#&gt; 2 alpha       0.0122    0.0430 -0.0724    0.0971  1.00    1449.    2213.</span></span>
+<span><span class="co">#&gt; 3 mu          0.444     0.0265  0.393     0.498   1.00    3014.    2199.</span></span>
+<span><span class="co">#&gt; 4 study_sd1   0.139     0.0277  0.0844    0.194   1.00    3203.    2005.</span></span>
+<span><span class="co">#&gt; 5 study_sd2   0.0605    0.0233  0.00604   0.102   1.01     667.     258.</span></span>
+<span><span class="co">#&gt; 6 es_sd1      0.162     0.0247  0.116     0.212   1.00    2395.    2792.</span></span>
+<span><span class="co">#&gt; 7 es_sd2      0.0599    0.0245  0.00957   0.104   1.00    1271.    1055.</span></span></code></pre></div>
 <p>The posterior mean of <code>beta</code> is well below the naive
 slope, and its 95% interval covers the true value of 0.4. The other
 parameters are</p>
@@ -222,13 +222,13 @@ level:</p>
 <span><span class="co">#&gt; # A tibble: 7 × 5</span></span>
 <span><span class="co">#&gt;   term      estimate std.error ci.lower ci.upper</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 beta        0.334     0.0908   0.183    0.478 </span></span>
-<span><span class="co">#&gt; 2 alpha       0.0139    0.0433  -0.0547   0.0852</span></span>
-<span><span class="co">#&gt; 3 mu          0.444     0.0268   0.399    0.488 </span></span>
-<span><span class="co">#&gt; 4 study_sd1   0.139     0.0290   0.0922   0.187 </span></span>
-<span><span class="co">#&gt; 5 study_sd2   0.0621    0.0221   0.0218   0.0965</span></span>
-<span><span class="co">#&gt; 6 es_sd1      0.161     0.0241   0.123    0.201 </span></span>
-<span><span class="co">#&gt; 7 es_sd2      0.0580    0.0251   0.0110   0.0964</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 beta        0.336     0.0899   0.186    0.484 </span></span>
+<span><span class="co">#&gt; 2 alpha       0.0122    0.0430  -0.0590   0.0838</span></span>
+<span><span class="co">#&gt; 3 mu          0.444     0.0265   0.401    0.489 </span></span>
+<span><span class="co">#&gt; 4 study_sd1   0.139     0.0277   0.0939   0.185 </span></span>
+<span><span class="co">#&gt; 5 study_sd2   0.0605    0.0233   0.0153   0.0960</span></span>
+<span><span class="co">#&gt; 6 es_sd1      0.162     0.0247   0.123    0.203 </span></span>
+<span><span class="co">#&gt; 7 es_sd2      0.0599    0.0245   0.0159   0.0984</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="posterior-draws">Posterior draws<a class="anchor" aria-label="anchor" href="#posterior-draws"></a>
@@ -239,7 +239,7 @@ persistence is below the naive estimate:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">beta</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">naive</span><span class="op">)</span><span class="op">[</span><span class="st">"es1"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.991</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.9865</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -257,16 +257,16 @@ reusing the compiled model:</p>
 <span><span class="co">#&gt; # A tibble: 10 × 10</span></span>
 <span><span class="co">#&gt;      rho term  estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail divergences</span></span>
 <span><span class="co">#&gt;    &lt;dbl&gt; &lt;chr&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;       &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1   0   beta     0.678    0.0831  0.524      0.842  1.00    2220.    2518.           0</span></span>
-<span><span class="co">#&gt;  2   0.1 beta     0.662    0.0813  0.512      0.831  1.00    1848.    2203.           0</span></span>
-<span><span class="co">#&gt;  3   0.2 beta     0.641    0.0823  0.481      0.806  1.00    2069.    2315.           0</span></span>
-<span><span class="co">#&gt;  4   0.3 beta     0.609    0.0809  0.450      0.773  1.00    1673.    2176.           0</span></span>
-<span><span class="co">#&gt;  5   0.4 beta     0.574    0.0844  0.407      0.740  1.00    1875.    2343.           0</span></span>
-<span><span class="co">#&gt;  6   0.5 beta     0.527    0.0883  0.352      0.697  1.00    1978.    2254.           0</span></span>
-<span><span class="co">#&gt;  7   0.6 beta     0.457    0.0951  0.259      0.634  1.00    1257.    1678.           0</span></span>
-<span><span class="co">#&gt;  8   0.7 beta     0.370    0.0936  0.175      0.547  1.00    1098.    1640.           0</span></span>
-<span><span class="co">#&gt;  9   0.8 beta     0.281    0.0962  0.0786     0.465  1.00    1370.    1555.           0</span></span>
-<span><span class="co">#&gt; 10   0.9 beta     0.207    0.0992 -0.00109    0.391  1.00    1420.    1575.           0</span></span></code></pre></div>
+<span><span class="co">#&gt;  1   0   beta     0.681    0.0860  0.523      0.859  1.00    1780.    1790.           0</span></span>
+<span><span class="co">#&gt;  2   0.1 beta     0.656    0.0804  0.508      0.819  1.00    1798.    2382.           0</span></span>
+<span><span class="co">#&gt;  3   0.2 beta     0.640    0.0824  0.483      0.808  1.00    2252.    2548.           0</span></span>
+<span><span class="co">#&gt;  4   0.3 beta     0.610    0.0820  0.454      0.776  1.00    2253.    2246.           0</span></span>
+<span><span class="co">#&gt;  5   0.4 beta     0.570    0.0831  0.409      0.738  1.00    1794.    1833.           0</span></span>
+<span><span class="co">#&gt;  6   0.5 beta     0.526    0.0887  0.354      0.696  1.00    1828.    2038.           0</span></span>
+<span><span class="co">#&gt;  7   0.6 beta     0.458    0.0929  0.272      0.639  1.00    1707.    2233.           0</span></span>
+<span><span class="co">#&gt;  8   0.7 beta     0.372    0.0948  0.187      0.560  1.00    1652.    2107.           0</span></span>
+<span><span class="co">#&gt;  9   0.8 beta     0.282    0.0995  0.0816     0.466  1.00    1411.    1815.           0</span></span>
+<span><span class="co">#&gt; 10   0.9 beta     0.209    0.0978  0.00301    0.389  1.00    1555.    1986.           0</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sens</span>, ref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Naive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">naive</span><span class="op">)</span><span class="op">[[</span><span class="st">"es1"</span><span class="op">]</span><span class="op">]</span>, Truth <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -290,6 +290,82 @@ divergent transitions, so it’s easy to filter or tabulate.
 <code>plot(sens) + theme_minimal()</code>.</p>
 </div>
 <div class="section level2">
+<h2 id="moderators">Moderators<a class="anchor" aria-label="anchor" href="#moderators"></a>
+</h2>
+<p>Meta-analysts often ask whether persistence differs by study
+characteristics, such as whether the study was peer reviewed.
+<code>mods</code> takes a one-sided formula of moderators, coded as in
+<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. Each moderator shifts the true endline and follow-up
+effects, and <code>interact</code> also lets it change the slope:</p>
+<p><span class="math display">
+\begin{aligned}
+\theta_{1jk} &amp;= \mu + x_{jk}'\gamma_1 + u_{1k} + \epsilon_{1jk},
+\\
+\theta_{2jk} &amp;= \alpha + x_{jk}'\gamma_2 + (\beta +
+z_{jk}'\lambda)\,\theta_{1jk} + u_{2k} + \epsilon_{2jk}.
+\end{aligned}
+</span></p>
+<p>Here we simulate a dummy moderator that raises endline effects by 0.2
+and lowers persistence from 0.5 to 0.3:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gh_simulate.html">gh_simulate</a></span><span class="op">(</span>n_studies <span class="op">=</span> <span class="fl">200</span>, n <span class="op">=</span> <span class="fl">150</span>, rho <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>                  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, mu_x <span class="op">=</span> <span class="fl">0.2</span>, beta_x <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span> <span class="op">==</span> <span class="st">"x"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"peer_review"</span></span>
+<span><span class="va">fit_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gh_reg.html">gh_reg</a></span><span class="op">(</span><span class="va">dm</span>, <span class="va">es1</span>, <span class="va">se1</span>, <span class="va">es2</span>, <span class="va">se2</span>, rho <span class="op">=</span> <span class="fl">0.6</span>, mods <span class="op">=</span> <span class="op">~</span> <span class="va">peer_review</span>,</span>
+<span>                interact <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">fit_m</span></span>
+<span><span class="co">#&gt; Gilbert-Himmelsbach persistence meta-regression</span></span>
+<span><span class="co">#&gt; 2-level model: 200 pairs of effect sizes</span></span>
+<span><span class="co">#&gt; Sampling correlation (rho): 0.6</span></span>
+<span><span class="co">#&gt; Moderators: peer_review</span></span>
+<span><span class="co">#&gt; Interacting with the endline effect: peer_review</span></span>
+<span><span class="co">#&gt; Backend: cmdstanr, 4 chains x 1000 draws; 0 divergent transitions</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 8 × 8</span></span>
+<span><span class="co">#&gt;   term              estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 beta                0.489     0.0601  0.373     0.606   1.00    1561.    2083.</span></span>
+<span><span class="co">#&gt; 2 beta:peer_review   -0.177     0.0851 -0.348    -0.0103  1.00    1635.    2293.</span></span>
+<span><span class="co">#&gt; 3 alpha               0.0295    0.0315 -0.0325    0.0917  1.00    1559.    2174.</span></span>
+<span><span class="co">#&gt; 4 alpha:peer_review  -0.0386    0.0568 -0.147     0.0750  1.00    1864.    2457.</span></span>
+<span><span class="co">#&gt; 5 mu                  0.470     0.0306  0.411     0.531   1.00    2522.    2551.</span></span>
+<span><span class="co">#&gt; 6 mu:peer_review      0.267     0.0441  0.181     0.352   1.00    2546.    2748.</span></span>
+<span><span class="co">#&gt; 7 study_sd1           0.264     0.0187  0.229     0.303   1.00    3297.    2598.</span></span>
+<span><span class="co">#&gt; 8 study_sd2           0.0301    0.0186  0.00141   0.0670  1.00    1221.     871.</span></span></code></pre></div>
+<p>With a dummy moderator, <code>beta</code> is the conditional
+persistence when <code>peer_review</code> is 0 and
+<code>beta:peer_review</code> is the difference for peer-reviewed
+studies. <code><a href="../reference/gh_slopes.html">gh_slopes()</a></code> gives the slope in each group, or at
+any moderator values passed as <code>newdata</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/gh_slopes.html">gh_slopes</a></span><span class="op">(</span><span class="va">fit_m</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span><span class="co">#&gt;   peer_review estimate std.error ci.lower ci.upper</span></span>
+<span><span class="co">#&gt;         &lt;int&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1           0    0.489    0.0601    0.373    0.606</span></span>
+<span><span class="co">#&gt; 2           1    0.312    0.0628    0.185    0.433</span></span></code></pre></div>
+<p><code>alpha:peer_review</code> is the difference in true follow-up
+effects between peer-reviewed and other studies with the same true
+endline effect. <code>mu:peer_review</code> is the difference in true
+endline effects. It is there so that the other moderator terms are
+unbiased: without it, the model would shrink every study’s endline
+effect toward one common mean, and the moderator’s follow-up coefficient
+would absorb the same mix of attenuation and correlated-sampling-error
+bias that affects the naive slope.</p>
+<p>With several moderators, <code>interact = TRUE</code> interacts all
+of them with the endline effect, and a formula interacts only some, for
+example
+<code>mods = ~ peer_review + design, interact = ~ peer_review</code>.
+Numeric moderators enter as they are, so <code>beta</code> is the slope
+where they are 0; center them first if 0 is not a meaningful value.
+Moderators also work in <code><a href="../reference/gh_sensitivity.html">gh_sensitivity()</a></code>, which can report
+their terms:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/gh_sensitivity.html">gh_sensitivity</a></span><span class="op">(</span><span class="va">dm</span>, <span class="va">es1</span>, <span class="va">se1</span>, <span class="va">es2</span>, <span class="va">se2</span>, mods <span class="op">=</span> <span class="op">~</span> <span class="va">peer_review</span>, interact <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>               parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"beta"</span>, <span class="st">"beta:peer_review"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a>
 </h2>
 <p><strong>Study-specific correlations.</strong> If reliabilities are
@@ -297,14 +373,16 @@ known for some outcomes, pass a column (or vector) with one value per
 pair, as in the first fit above.</p>
 <p><strong>Priors.</strong> The defaults are the paper’s: normal(0, 1)
 for <code>mu</code>, <code>alpha</code>, and <code>beta</code>, and
-half-Cauchy(0, 0.5) for all SDs. Change them with
-<code><a href="../reference/gh_prior.html">gh_prior()</a></code>:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+half-Cauchy(0, 0.5) for all SDs. Moderator coefficients also get
+normal(0, 1) priors, set with <code>gh_prior(mods = )</code>. Change
+them with <code><a href="../reference/gh_prior.html">gh_prior()</a></code>:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gh_prior.html">gh_prior</a></span><span class="op">(</span>beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, sd_scale <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Priors for gh_reg():</span></span>
 <span><span class="co">#&gt;   mu    ~ normal(0, 1)</span></span>
 <span><span class="co">#&gt;   alpha ~ normal(0, 1)</span></span>
 <span><span class="co">#&gt;   beta  ~ normal(0.5, 0.5)</span></span>
+<span><span class="co">#&gt;   moderator coefficients ~ normal(0, 1)</span></span>
 <span><span class="co">#&gt;   study_sd1, study_sd2, es_sd1, es_sd2 ~ half-Cauchy(0, 0.25)</span></span></code></pre></div>
 <p><strong>Backends.</strong> Models are fit in Stan through rstan or
 cmdstanr. By default ghreg uses cmdstanr when it and CmdStan are
@@ -318,7 +396,7 @@ are passed to Stan, and <code>...</code> passes others (for example
 <p><strong>Simulation.</strong> <code><a href="../reference/gh_simulate.html">gh_simulate()</a></code> generates
 data like <code>persist_sim</code>, which is useful for checking the
 method under designs that resemble your own:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gh_simulate.html">gh_simulate</a></span><span class="op">(</span>n_studies <span class="op">=</span> <span class="fl">200</span>, n <span class="op">=</span> <span class="fl">100</span>, rho <span class="op">=</span> <span class="fl">0.8</span>, beta <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">es2</span> <span class="op">~</span> <span class="va">es1</span>, <span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"es1"</span><span class="op">]</span></span>
@@ -326,13 +404,13 @@ method under designs that resemble your own:</p>
 <span><span class="co">#&gt; 0.5403474</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="../reference/gh_reg.html">gh_reg</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">es1</span>, <span class="va">se1</span>, <span class="va">es2</span>, <span class="va">se2</span>, rho <span class="op">=</span> <span class="fl">0.8</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"beta"</span><span class="op">]</span></span>
 <span><span class="co">#&gt;      beta </span></span>
-<span><span class="co">#&gt; 0.3690296</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.3683608</span></span></code></pre></div>
 <p>By default each simulated study contributes one pair, so the data
 follow the two-level model, with the heterogeneity at the study level
 (<code>study_sd1 = 0.25</code>), as a two-level fit reports it. To
 simulate three-level data, give studies several pairs and set the
 pair-level SDs <code>es_sd1</code> and <code>es_sd2</code> as well:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">d3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gh_simulate.html">gh_simulate</a></span><span class="op">(</span>n_studies <span class="op">=</span> <span class="fl">80</span>, pairs_per_study <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">150</span>, rho <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>                  beta <span class="op">=</span> <span class="fl">0.5</span>, es_sd1 <span class="op">=</span> <span class="fl">0.15</span>, es_sd2 <span class="op">=</span> <span class="fl">0.05</span>,</span>
@@ -342,13 +420,13 @@ pair-level SDs <code>es_sd1</code> and <code>es_sd2</code> as well:</p>
 <span><span class="co">#&gt; # A tibble: 7 × 5</span></span>
 <span><span class="co">#&gt;   term      estimate std.error ci.lower ci.upper</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 beta        0.430     0.0611  0.310     0.546 </span></span>
-<span><span class="co">#&gt; 2 alpha       0.0408    0.0355 -0.0284    0.110 </span></span>
-<span><span class="co">#&gt; 3 mu          0.521     0.0279  0.466     0.575 </span></span>
-<span><span class="co">#&gt; 4 study_sd1   0.215     0.0238  0.171     0.264 </span></span>
-<span><span class="co">#&gt; 5 study_sd2   0.119     0.0138  0.0939    0.148 </span></span>
-<span><span class="co">#&gt; 6 es_sd1      0.149     0.0173  0.115     0.183 </span></span>
-<span><span class="co">#&gt; 7 es_sd2      0.0381    0.0197  0.00286   0.0750</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 beta        0.426     0.0592  0.308     0.539 </span></span>
+<span><span class="co">#&gt; 2 alpha       0.0431    0.0340 -0.0236    0.110 </span></span>
+<span><span class="co">#&gt; 3 mu          0.520     0.0283  0.464     0.578 </span></span>
+<span><span class="co">#&gt; 4 study_sd1   0.214     0.0232  0.170     0.262 </span></span>
+<span><span class="co">#&gt; 5 study_sd2   0.120     0.0137  0.0944    0.147 </span></span>
+<span><span class="co">#&gt; 6 es_sd1      0.148     0.0176  0.114     0.183 </span></span>
+<span><span class="co">#&gt; 7 es_sd2      0.0368    0.0201  0.00184   0.0753</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-the-model-is-fit">How the model is fit<a class="anchor" aria-label="anchor" href="#how-the-model-is-fit"></a>
@@ -388,9 +466,13 @@ are likely correlated as well, which the model does not account for.</p>
 <span class="math inline">2 \times 2</span> block and each study a
 rank-2 correction, handled with the Woodbury identity. The posterior is
 the same as that of the latent-variable program in the paper’s appendix,
-but Stan samples only the seven hyperparameters. That makes fits fast
-and avoids the funnel geometry that causes divergent transitions when
-sampling error is large relative to the heterogeneity.</p>
+but Stan samples only the seven hyperparameters (plus any moderator
+coefficients). With moderators that interact with the endline effect,
+each pair has its own slope, so the study effects enter each pair
+through its own loading; the Woodbury step handles that the same way.
+That makes fits fast and avoids the funnel geometry that causes
+divergent transitions when sampling error is large relative to the
+heterogeneity.</p>
 </div>
 <div class="section level2">
 <h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>

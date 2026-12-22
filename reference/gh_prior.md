@@ -1,13 +1,19 @@
 # Priors for gh_reg()
 
 The defaults are the priors in Gilbert and Himmelsbach (2026): standard
-normal priors on `mu`, `alpha`, and `beta`, and half-Cauchy(0, 0.5)
-priors on all standard deviations.
+normal priors on `mu`, `alpha`, `beta`, and any moderator coefficients,
+and half-Cauchy(0, 0.5) priors on all standard deviations.
 
 ## Usage
 
 ``` r
-gh_prior(mu = c(0, 1), alpha = c(0, 1), beta = c(0, 1), sd_scale = 0.5)
+gh_prior(
+  mu = c(0, 1),
+  alpha = c(0, 1),
+  beta = c(0, 1),
+  mods = c(0, 1),
+  sd_scale = 0.5
+)
 ```
 
 ## Arguments
@@ -15,6 +21,12 @@ gh_prior(mu = c(0, 1), alpha = c(0, 1), beta = c(0, 1), sd_scale = 0.5)
 - mu, alpha, beta:
 
   Normal priors, each given as `c(mean, sd)`.
+
+- mods:
+
+  Normal prior, as `c(mean, sd)`, on every moderator coefficient: the
+  `mu:`, `alpha:`, and `beta:` terms that `mods` and `interact` add in
+  [`gh_reg()`](https://joshgilbert1994.github.io/ghreg/reference/gh_reg.md).
 
 - sd_scale:
 
@@ -34,6 +46,7 @@ gh_prior()
 #>   mu    ~ normal(0, 1)
 #>   alpha ~ normal(0, 1)
 #>   beta  ~ normal(0, 1)
+#>   moderator coefficients ~ normal(0, 1)
 #>   study_sd1, study_sd2, es_sd1, es_sd2 ~ half-Cauchy(0, 0.5)
 # a prior centered on half of effects persisting
 gh_prior(beta = c(0.5, 0.25))
@@ -41,5 +54,6 @@ gh_prior(beta = c(0.5, 0.25))
 #>   mu    ~ normal(0, 1)
 #>   alpha ~ normal(0, 1)
 #>   beta  ~ normal(0.5, 0.25)
+#>   moderator coefficients ~ normal(0, 1)
 #>   study_sd1, study_sd2, es_sd1, es_sd2 ~ half-Cauchy(0, 0.5)
 ```
