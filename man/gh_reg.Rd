@@ -12,6 +12,8 @@ gh_reg(
   se2,
   study = NULL,
   rho,
+  mods = NULL,
+  interact = FALSE,
   prior = gh_prior(),
   backend = gh_backend(),
   chains = 4,
@@ -37,6 +39,15 @@ effect sizes per study.}
 \item{rho}{The correlation between the sampling errors of \code{es1} and \code{es2}:
 a single number, or a vector or column with one value per pair, each in
 (-1, 1).}
+
+\item{mods}{Optional one-sided formula of moderators, such as
+\code{~ peer_review} or \code{~ peer_review + design}, evaluated in \code{data}. Each
+moderator needs one value per pair; study-level moderators repeat the
+study's value on each of its pairs. See the Moderators section.}
+
+\item{interact}{Which moderators also change the slope \code{beta}: \code{FALSE}
+(none, the default), \code{TRUE} (all of \code{mods}), or a one-sided formula with
+a subset of the terms in \code{mods}, such as \code{~ peer_review}.}
 
 \item{prior}{Priors, from \code{\link[=gh_prior]{gh_prior()}}.}
 
@@ -68,13 +79,22 @@ Stan program's names (\code{es_sd1} and \code{es_sd2} in the two-level model)}
 \item{\code{levels}}{2 or 3}
 \item{\code{n_pairs}, \code{n_studies}}{sample sizes}
 \item{\code{rho}}{the sampling correlations used, one per pair}
+\item{\code{mods}}{\code{NULL} without moderators; otherwise the moderator
+formulas and coding, used by \code{\link[=gh_slopes]{gh_slopes()}}}
 \item{\code{divergences}, \code{max_treedepth}}{sampler diagnostics}}
 The parameters are
 \describe{
-\item{\code{beta}}{conditional persistence}
+\item{\code{beta}}{conditional persistence (with interactions, at moderator
+values of 0)}
+\item{\verb{beta:<moderator>}}{difference in conditional persistence per unit
+of the moderator (with \code{interact})}
 \item{\code{alpha}}{mean true follow-up effect when the true endline effect
 is 0}
+\item{\verb{alpha:<moderator>}}{difference in the true follow-up effect per
+unit of the moderator, holding the true endline effect fixed}
 \item{\code{mu}}{mean true endline effect}
+\item{\verb{mu:<moderator>}}{difference in the mean true endline effect per
+unit of the moderator}
 \item{\code{study_sd1}}{between-study SD of the true endline effects}
 \item{\code{study_sd2}}{between-study residual SD of the true follow-up
 effects, given the true endline effects}
@@ -143,6 +163,40 @@ sampling is faster and free of the funnel geometry that causes divergent
 transitions when sampling error is large relative to the heterogeneity.
 }
 
+\section{Moderators}{
+
+\code{mods} adds study or effect-size characteristics \eqn{x_{jk}}{x_jk}, such as
+whether a study was peer reviewed, to both equations:
+\deqn{\theta_{1jk} = \mu + x_{jk}'\gamma_1 + u_{1k} + \epsilon_{1jk}}{theta1_jk = mu + x_jk' gamma1 + u1_k + eps1_jk}
+\deqn{\theta_{2jk} = \alpha + x_{jk}'\gamma_2 + (\beta + z_{jk}'\lambda)\,\theta_{1jk} + u_{2k} + \epsilon_{2jk},}{theta2_jk = alpha + x_jk' gamma2 + (beta + z_jk' lambda) * theta1_jk + u2_k + eps2_jk,}
+where \eqn{z_{jk}}{z_jk} holds the moderators chosen by \code{interact} (none by
+default).
+\itemize{
+\item \eqn{\gamma_2}{gamma2}, reported as \verb{alpha:<moderator>}, is the
+moderator's association with the true follow-up effect, holding the true
+endline effect fixed.
+\item \eqn{\lambda}{lambda}, reported as \verb{beta:<moderator>}, is the difference
+in conditional persistence per unit of the moderator. With interactions,
+\code{beta} is the conditional persistence when every interacting moderator is
+0; \code{\link[=gh_slopes]{gh_slopes()}} gives the slope at chosen moderator values.
+\item \eqn{\gamma_1}{gamma1}, reported as \verb{mu:<moderator>}, is the moderator's
+association with the true endline effect. It is there so that \verb{alpha:}
+and \verb{beta:} terms are unbiased, rather than to be interpreted: if the
+moderator is related to the endline effects and \eqn{\gamma_1}{gamma1}
+were left out, the model would shrink every endline effect toward one
+common mean, and the moderator's follow-up coefficient would pick up the
+same mix of attenuation and correlated-sampling-error bias that affects
+the naive slope.
+}
+
+Moderators are coded as in \code{\link[stats:lm]{stats::lm()}}: factors become dummy variables
+and numeric moderators enter as they are, so \code{mu}, \code{alpha}, and \code{beta}
+describe effects with every moderator at 0. Center numeric moderators
+first if 0 is not a meaningful value. Moderators are assumed to be measured
+without error, and the heterogeneity SDs are the same at every value of the
+moderators.
+}
+
 \section{The sampling correlation \code{rho}}{
 
 For a difference in means with a constant treatment effect, the correlation
@@ -162,6 +216,15 @@ coef(fit)
 
 # study-specific sampling correlations
 gh_reg(persist_sim, es1, se1, es2, se2, study = study, rho = rho, seed = 1)
+
+# a moderator that shifts the effects and changes the slope
+set.seed(2)
+d <- gh_simulate(n_studies = 150, n = 200, rho = 0.6,
+                 x = rbinom(150, 1, 0.5), mu_x = 0.2, beta_x = -0.2)
+fit_x <- gh_reg(d, es1, se1, es2, se2, rho = 0.6, mods = ~ x,
+                interact = TRUE, seed = 1)
+fit_x
+gh_slopes(fit_x)
 \dontshow{\}) # examplesIf}
 }
 \references{
@@ -171,5 +234,6 @@ meta-analyses of behavioral interventions} (EdWorkingPaper No. 26-1394).
 Annenberg Institute at Brown University. \doi{10.26300/87r9-qm15}
 }
 \seealso{
-\code{\link[=gh_sensitivity]{gh_sensitivity()}} to vary \code{rho}, \code{\link[=gh_prior]{gh_prior()}}, \code{\link[=gh_simulate]{gh_simulate()}}.
+\code{\link[=gh_sensitivity]{gh_sensitivity()}} to vary \code{rho}, \code{\link[=gh_slopes]{gh_slopes()}} for slopes at
+chosen moderator values, \code{\link[=gh_prior]{gh_prior()}}, \code{\link[=gh_simulate]{gh_simulate()}}.
 }

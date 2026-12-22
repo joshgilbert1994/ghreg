@@ -4,10 +4,20 @@
 \alias{gh_prior}
 \title{Priors for gh_reg()}
 \usage{
-gh_prior(mu = c(0, 1), alpha = c(0, 1), beta = c(0, 1), sd_scale = 0.5)
+gh_prior(
+  mu = c(0, 1),
+  alpha = c(0, 1),
+  beta = c(0, 1),
+  mods = c(0, 1),
+  sd_scale = 0.5
+)
 }
 \arguments{
 \item{mu, alpha, beta}{Normal priors, each given as \code{c(mean, sd)}.}
+
+\item{mods}{Normal prior, as \code{c(mean, sd)}, on every moderator coefficient:
+the \verb{mu:}, \verb{alpha:}, and \verb{beta:} terms that \code{mods} and \code{interact} add in
+\code{\link[=gh_reg]{gh_reg()}}.}
 
 \item{sd_scale}{Scale of the half-Cauchy prior on all four SDs: \code{study_sd1},
 \code{study_sd2}, \code{es_sd1}, and \code{es_sd2}.}
@@ -17,8 +27,8 @@ An object of class \code{gh_prior}, to pass to \code{\link[=gh_reg]{gh_reg()}}.
 }
 \description{
 The defaults are the priors in Gilbert and Himmelsbach (2026): standard
-normal priors on \code{mu}, \code{alpha}, and \code{beta}, and half-Cauchy(0, 0.5) priors on
-all standard deviations.
+normal priors on \code{mu}, \code{alpha}, \code{beta}, and any moderator coefficients, and
+half-Cauchy(0, 0.5) priors on all standard deviations.
 }
 \examples{
 gh_prior()

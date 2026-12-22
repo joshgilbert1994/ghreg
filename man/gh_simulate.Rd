@@ -15,7 +15,11 @@ gh_simulate(
   es_sd1 = 0,
   es_sd2 = 0,
   study_sd1 = 0.25,
-  study_sd2 = 0
+  study_sd2 = 0,
+  x = NULL,
+  mu_x = 0,
+  alpha_x = 0,
+  beta_x = 0
 )
 }
 \arguments{
@@ -46,11 +50,17 @@ pairs within a study, given the true endline effects.}
 
 \item{study_sd2}{Between-study residual SD of the true follow-up effects,
 given the true endline effects.}
+
+\item{x}{Optional numeric moderator: one value per study, or one per pair.}
+
+\item{mu_x, alpha_x, beta_x}{Effects of \code{x} on the mean true endline effect,
+on the true follow-up effect given the true endline effect, and on the
+conditional persistence.}
 }
 \value{
 A data frame with one row per pair: \code{study}, \code{es_id}, \code{n}, \code{rho},
-the estimates \code{es1}, \code{se1}, \code{es2}, \code{se2}, and the true effects \code{theta1}
-and \code{theta2}.
+the moderator \code{x} (if given), the estimates \code{es1}, \code{se1}, \code{es2}, \code{se2},
+and the true effects \code{theta1} and \code{theta2}.
 }
 \description{
 Simulates effect sizes the way the simulations in Gilbert and Himmelsbach
@@ -90,6 +100,13 @@ the three-level model, give studies several pairs (\code{pairs_per_study} above
 \item and set the pair-level SDs \code{es_sd1} or \code{es_sd2} above 0.
 }
 
+To simulate a moderator, give its values in \code{x}, one per study or one per
+pair, and its effects in \code{mu_x}, \code{alpha_x}, and \code{beta_x}:
+\deqn{\theta_{1jk} = \mu + \mu_x x_{jk} + u_{1k} + \epsilon_{1jk}}{theta1_jk = mu + mu_x * x_jk + u1_k + eps1_jk}
+\deqn{\theta_{2jk} = \alpha + \alpha_x x_{jk} + (\beta + \beta_x x_{jk})\,\theta_{1jk} + u_{2k} + \epsilon_{2jk}.}{theta2_jk = alpha + alpha_x * x_jk + (beta + beta_x * x_jk) * theta1_jk + u2_k + eps2_jk.}
+These match the \code{mu:x}, \code{alpha:x}, and \code{beta:x} terms of
+\code{gh_reg(mods = ~ x, interact = TRUE)}.
+
 Each pair is simulated as its own trial, so sampling errors are independent
 across pairs, including pairs from the same study. In real meta-analyses,
 several effect sizes from one study often share participants, so their
@@ -107,4 +124,8 @@ coef(lm(es2 ~ es1, d))
 d3 <- gh_simulate(n_studies = 40, pairs_per_study = 3, rho = 0.7,
                   es_sd1 = 0.15, study_sd1 = 0.2, study_sd2 = 0.05)
 table(table(d3$study))
+
+# a study-level dummy moderator that lowers persistence by 0.2
+dx <- gh_simulate(n_studies = 100, x = rbinom(100, 1, 0.5), beta_x = -0.2)
+head(dx)
 }

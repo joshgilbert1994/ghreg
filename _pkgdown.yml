@@ -8,6 +8,7 @@ reference:
     contents:
       - gh_reg
       - gh_sensitivity
+      - gh_slopes
       - plot.gh_sensitivity
       - gh_prior
       - gh_backend

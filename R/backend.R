@@ -128,7 +128,8 @@ gh_backend <- function() {
     divergences <- rstan::get_num_divergent(fit)
     treedepth <- rstan::get_num_max_treedepth(fit)
   }
-  posterior::variables(draws) <- sub("\\[1\\]$", "", posterior::variables(draws))
+  posterior::variables(draws) <- sub("^(study_sd[12])\\[1\\]$", "\\1",
+                                     posterior::variables(draws))
   list(fit = fit, draws = draws, divergences = as.integer(sum(divergences)),
        treedepth = as.integer(sum(treedepth)))
 }

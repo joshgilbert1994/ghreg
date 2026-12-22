@@ -127,11 +127,49 @@ Assuming $\rho = 0$ corrects only for attenuation, so it gives a *larger* slope 
 
 `sens` is a tibble with the same columns as `summary(fit)`, plus `rho` and the number of divergent transitions, so it's easy to filter or tabulate. `plot()` returns a ggplot, so you can restyle it with `+`, for example `plot(sens) + theme_minimal()`.
 
+## Moderators
+
+Meta-analysts often ask whether persistence differs by study characteristics, such as whether the study was peer reviewed. `mods` takes a one-sided formula of moderators, coded as in `lm()`. Each moderator shifts the true endline and follow-up effects, and `interact` also lets it change the slope:
+
+$$
+\begin{aligned}
+\theta_{1jk} &= \mu + x_{jk}'\gamma_1 + u_{1k} + \epsilon_{1jk}, \\
+\theta_{2jk} &= \alpha + x_{jk}'\gamma_2 + (\beta + z_{jk}'\lambda)\,\theta_{1jk} + u_{2k} + \epsilon_{2jk}.
+\end{aligned}
+$$
+
+Here we simulate a dummy moderator that raises endline effects by 0.2 and lowers persistence from 0.5 to 0.3:
+
+```{r mods}
+set.seed(3)
+dm <- gh_simulate(n_studies = 200, n = 150, rho = 0.6,
+                  x = rbinom(200, 1, 0.5), mu_x = 0.2, beta_x = -0.2)
+names(dm)[names(dm) == "x"] <- "peer_review"
+fit_m <- gh_reg(dm, es1, se1, es2, se2, rho = 0.6, mods = ~ peer_review,
+                interact = TRUE, seed = 1)
+fit_m
+```
+
+With a dummy moderator, `beta` is the conditional persistence when `peer_review` is 0 and `beta:peer_review` is the difference for peer-reviewed studies. `gh_slopes()` gives the slope in each group, or at any moderator values passed as `newdata`:
+
+```{r slopes}
+gh_slopes(fit_m)
+```
+
+`alpha:peer_review` is the difference in true follow-up effects between peer-reviewed and other studies with the same true endline effect. `mu:peer_review` is the difference in true endline effects. It is there so that the other moderator terms are unbiased: without it, the model would shrink every study's endline effect toward one common mean, and the moderator's follow-up coefficient would absorb the same mix of attenuation and correlated-sampling-error bias that affects the naive slope.
+
+With several moderators, `interact = TRUE` interacts all of them with the endline effect, and a formula interacts only some, for example `mods = ~ peer_review + design, interact = ~ peer_review`. Numeric moderators enter as they are, so `beta` is the slope where they are 0; center them first if 0 is not a meaningful value. Moderators also work in `gh_sensitivity()`, which can report their terms:
+
+```{r mods-sens, eval = FALSE}
+gh_sensitivity(dm, es1, se1, es2, se2, mods = ~ peer_review, interact = TRUE,
+               parameters = c("beta", "beta:peer_review"))
+```
+
 ## Options
 
 **Study-specific correlations.** If reliabilities are known for some outcomes, pass a column (or vector) with one value per pair, as in the first fit above.
 
-**Priors.** The defaults are the paper's: normal(0, 1) for `mu`, `alpha`, and `beta`, and half-Cauchy(0, 0.5) for all SDs. Change them with `gh_prior()`:
+**Priors.** The defaults are the paper's: normal(0, 1) for `mu`, `alpha`, and `beta`, and half-Cauchy(0, 0.5) for all SDs. Moderator coefficients also get normal(0, 1) priors, set with `gh_prior(mods = )`. Change them with `gh_prior()`:
 
 ```{r prior}
 gh_prior(beta = c(0.5, 0.5), sd_scale = 0.25)
@@ -178,7 +216,7 @@ with $u_{1k} \sim N(0, \sigma_{S1}^2)$, $u_{2k} \sim N(0, \sigma_{S2}^2)$, $\eps
 
 The study effects $u_{1k}$ and $u_{2k}$ capture clustering of the *true* effects within studies. The sampling errors of different pairs are assumed independent, even within a study. When a study reports several effect sizes from the same participants, their sampling errors are likely correlated as well, which the model does not account for.
 
-Rather than sampling every latent effect, the Stan program integrates $\theta$, $\epsilon$, and $u$ out analytically. Each pair contributes a $2 \times 2$ block and each study a rank-2 correction, handled with the Woodbury identity. The posterior is the same as that of the latent-variable program in the paper's appendix, but Stan samples only the seven hyperparameters. That makes fits fast and avoids the funnel geometry that causes divergent transitions when sampling error is large relative to the heterogeneity.
+Rather than sampling every latent effect, the Stan program integrates $\theta$, $\epsilon$, and $u$ out analytically. Each pair contributes a $2 \times 2$ block and each study a rank-2 correction, handled with the Woodbury identity. The posterior is the same as that of the latent-variable program in the paper's appendix, but Stan samples only the seven hyperparameters (plus any moderator coefficients). With moderators that interact with the endline effect, each pair has its own slope, so the study effects enter each pair through its own loading; the Woodbury step handles that the same way. That makes fits fast and avoids the funnel geometry that causes divergent transitions when sampling error is large relative to the heterogeneity.
 
 ## Reference
 

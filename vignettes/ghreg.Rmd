@@ -101,13 +101,13 @@ fit
 #> # A tibble: 7 × 8
 #>   term      estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1 beta        0.334     0.0908  0.149      0.503  1.00    1220.    1624.
-#> 2 alpha       0.0139    0.0433 -0.0672     0.103  1.00    1266.    1752.
-#> 3 mu          0.444     0.0268  0.391      0.496  1.00    3036.    2288.
-#> 4 study_sd1   0.139     0.0290  0.0815     0.196  1.00    3042.    1628.
-#> 5 study_sd2   0.0621    0.0221  0.0106     0.104  1.01    1209.     552.
-#> 6 es_sd1      0.161     0.0241  0.116      0.210  1.00    2106.    2258.
-#> 7 es_sd2      0.0580    0.0251  0.00359    0.104  1.00     943.     468.
+#> 1 beta        0.336     0.0899  0.157     0.511   1.00    1461.    2052.
+#> 2 alpha       0.0122    0.0430 -0.0724    0.0971  1.00    1449.    2213.
+#> 3 mu          0.444     0.0265  0.393     0.498   1.00    3014.    2199.
+#> 4 study_sd1   0.139     0.0277  0.0844    0.194   1.00    3203.    2005.
+#> 5 study_sd2   0.0605    0.0233  0.00604   0.102   1.01     667.     258.
+#> 6 es_sd1      0.162     0.0247  0.116     0.212   1.00    2395.    2792.
+#> 7 es_sd2      0.0599    0.0245  0.00957   0.104   1.00    1271.    1055.
 ```
 
 The posterior mean of `beta` is well below the naive slope, and its 95% interval covers the true value of 0.4. The other parameters are
@@ -132,13 +132,13 @@ summary(fit, ci.level = 0.9, diagnostics = FALSE)
 #> # A tibble: 7 × 5
 #>   term      estimate std.error ci.lower ci.upper
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl>
-#> 1 beta        0.334     0.0908   0.183    0.478 
-#> 2 alpha       0.0139    0.0433  -0.0547   0.0852
-#> 3 mu          0.444     0.0268   0.399    0.488 
-#> 4 study_sd1   0.139     0.0290   0.0922   0.187 
-#> 5 study_sd2   0.0621    0.0221   0.0218   0.0965
-#> 6 es_sd1      0.161     0.0241   0.123    0.201 
-#> 7 es_sd2      0.0580    0.0251   0.0110   0.0964
+#> 1 beta        0.336     0.0899   0.186    0.484 
+#> 2 alpha       0.0122    0.0430  -0.0590   0.0838
+#> 3 mu          0.444     0.0265   0.401    0.489 
+#> 4 study_sd1   0.139     0.0277   0.0939   0.185 
+#> 5 study_sd2   0.0605    0.0233   0.0153   0.0960
+#> 6 es_sd1      0.162     0.0247   0.123    0.203 
+#> 7 es_sd2      0.0599    0.0245   0.0159   0.0984
 ```
 
 ### Posterior draws
@@ -149,7 +149,7 @@ The posterior draws are available in the [posterior](https://mc-stan.org/posteri
 ``` r
 draws <- as_draws_df(fit)
 mean(draws$beta < coef(naive)["es1"])
-#> [1] 0.991
+#> [1] 0.9865
 ```
 
 ## Sensitivity analysis when rho is unknown
@@ -164,16 +164,16 @@ sens
 #> # A tibble: 10 × 10
 #>      rho term  estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail divergences
 #>    <dbl> <chr>    <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>       <int>
-#>  1   0   beta     0.678    0.0831  0.524      0.842  1.00    2220.    2518.           0
-#>  2   0.1 beta     0.662    0.0813  0.512      0.831  1.00    1848.    2203.           0
-#>  3   0.2 beta     0.641    0.0823  0.481      0.806  1.00    2069.    2315.           0
-#>  4   0.3 beta     0.609    0.0809  0.450      0.773  1.00    1673.    2176.           0
-#>  5   0.4 beta     0.574    0.0844  0.407      0.740  1.00    1875.    2343.           0
-#>  6   0.5 beta     0.527    0.0883  0.352      0.697  1.00    1978.    2254.           0
-#>  7   0.6 beta     0.457    0.0951  0.259      0.634  1.00    1257.    1678.           0
-#>  8   0.7 beta     0.370    0.0936  0.175      0.547  1.00    1098.    1640.           0
-#>  9   0.8 beta     0.281    0.0962  0.0786     0.465  1.00    1370.    1555.           0
-#> 10   0.9 beta     0.207    0.0992 -0.00109    0.391  1.00    1420.    1575.           0
+#>  1   0   beta     0.681    0.0860  0.523      0.859  1.00    1780.    1790.           0
+#>  2   0.1 beta     0.656    0.0804  0.508      0.819  1.00    1798.    2382.           0
+#>  3   0.2 beta     0.640    0.0824  0.483      0.808  1.00    2252.    2548.           0
+#>  4   0.3 beta     0.610    0.0820  0.454      0.776  1.00    2253.    2246.           0
+#>  5   0.4 beta     0.570    0.0831  0.409      0.738  1.00    1794.    1833.           0
+#>  6   0.5 beta     0.526    0.0887  0.354      0.696  1.00    1828.    2038.           0
+#>  7   0.6 beta     0.458    0.0929  0.272      0.639  1.00    1707.    2233.           0
+#>  8   0.7 beta     0.372    0.0948  0.187      0.560  1.00    1652.    2107.           0
+#>  9   0.8 beta     0.282    0.0995  0.0816     0.466  1.00    1411.    1815.           0
+#> 10   0.9 beta     0.209    0.0978  0.00301    0.389  1.00    1555.    1986.           0
 ```
 
 
@@ -190,11 +190,75 @@ Assuming $\rho = 0$ corrects only for attenuation, so it gives a *larger* slope 
 
 `sens` is a tibble with the same columns as `summary(fit)`, plus `rho` and the number of divergent transitions, so it's easy to filter or tabulate. `plot()` returns a ggplot, so you can restyle it with `+`, for example `plot(sens) + theme_minimal()`.
 
+## Moderators
+
+Meta-analysts often ask whether persistence differs by study characteristics, such as whether the study was peer reviewed. `mods` takes a one-sided formula of moderators, coded as in `lm()`. Each moderator shifts the true endline and follow-up effects, and `interact` also lets it change the slope:
+
+$$
+\begin{aligned}
+\theta_{1jk} &= \mu + x_{jk}'\gamma_1 + u_{1k} + \epsilon_{1jk}, \\
+\theta_{2jk} &= \alpha + x_{jk}'\gamma_2 + (\beta + z_{jk}'\lambda)\,\theta_{1jk} + u_{2k} + \epsilon_{2jk}.
+\end{aligned}
+$$
+
+Here we simulate a dummy moderator that raises endline effects by 0.2 and lowers persistence from 0.5 to 0.3:
+
+
+``` r
+set.seed(3)
+dm <- gh_simulate(n_studies = 200, n = 150, rho = 0.6,
+                  x = rbinom(200, 1, 0.5), mu_x = 0.2, beta_x = -0.2)
+names(dm)[names(dm) == "x"] <- "peer_review"
+fit_m <- gh_reg(dm, es1, se1, es2, se2, rho = 0.6, mods = ~ peer_review,
+                interact = TRUE, seed = 1)
+fit_m
+#> Gilbert-Himmelsbach persistence meta-regression
+#> 2-level model: 200 pairs of effect sizes
+#> Sampling correlation (rho): 0.6
+#> Moderators: peer_review
+#> Interacting with the endline effect: peer_review
+#> Backend: cmdstanr, 4 chains x 1000 draws; 0 divergent transitions
+#> 
+#> # A tibble: 8 × 8
+#>   term              estimate std.error ci.lower ci.upper  rhat ess_bulk ess_tail
+#>   <chr>                <dbl>     <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
+#> 1 beta                0.489     0.0601  0.373     0.606   1.00    1561.    2083.
+#> 2 beta:peer_review   -0.177     0.0851 -0.348    -0.0103  1.00    1635.    2293.
+#> 3 alpha               0.0295    0.0315 -0.0325    0.0917  1.00    1559.    2174.
+#> 4 alpha:peer_review  -0.0386    0.0568 -0.147     0.0750  1.00    1864.    2457.
+#> 5 mu                  0.470     0.0306  0.411     0.531   1.00    2522.    2551.
+#> 6 mu:peer_review      0.267     0.0441  0.181     0.352   1.00    2546.    2748.
+#> 7 study_sd1           0.264     0.0187  0.229     0.303   1.00    3297.    2598.
+#> 8 study_sd2           0.0301    0.0186  0.00141   0.0670  1.00    1221.     871.
+```
+
+With a dummy moderator, `beta` is the conditional persistence when `peer_review` is 0 and `beta:peer_review` is the difference for peer-reviewed studies. `gh_slopes()` gives the slope in each group, or at any moderator values passed as `newdata`:
+
+
+``` r
+gh_slopes(fit_m)
+#> # A tibble: 2 × 5
+#>   peer_review estimate std.error ci.lower ci.upper
+#>         <int>    <dbl>     <dbl>    <dbl>    <dbl>
+#> 1           0    0.489    0.0601    0.373    0.606
+#> 2           1    0.312    0.0628    0.185    0.433
+```
+
+`alpha:peer_review` is the difference in true follow-up effects between peer-reviewed and other studies with the same true endline effect. `mu:peer_review` is the difference in true endline effects. It is there so that the other moderator terms are unbiased: without it, the model would shrink every study's endline effect toward one common mean, and the moderator's follow-up coefficient would absorb the same mix of attenuation and correlated-sampling-error bias that affects the naive slope.
+
+With several moderators, `interact = TRUE` interacts all of them with the endline effect, and a formula interacts only some, for example `mods = ~ peer_review + design, interact = ~ peer_review`. Numeric moderators enter as they are, so `beta` is the slope where they are 0; center them first if 0 is not a meaningful value. Moderators also work in `gh_sensitivity()`, which can report their terms:
+
+
+``` r
+gh_sensitivity(dm, es1, se1, es2, se2, mods = ~ peer_review, interact = TRUE,
+               parameters = c("beta", "beta:peer_review"))
+```
+
 ## Options
 
 **Study-specific correlations.** If reliabilities are known for some outcomes, pass a column (or vector) with one value per pair, as in the first fit above.
 
-**Priors.** The defaults are the paper's: normal(0, 1) for `mu`, `alpha`, and `beta`, and half-Cauchy(0, 0.5) for all SDs. Change them with `gh_prior()`:
+**Priors.** The defaults are the paper's: normal(0, 1) for `mu`, `alpha`, and `beta`, and half-Cauchy(0, 0.5) for all SDs. Moderator coefficients also get normal(0, 1) priors, set with `gh_prior(mods = )`. Change them with `gh_prior()`:
 
 
 ``` r
@@ -203,6 +267,7 @@ gh_prior(beta = c(0.5, 0.5), sd_scale = 0.25)
 #>   mu    ~ normal(0, 1)
 #>   alpha ~ normal(0, 1)
 #>   beta  ~ normal(0.5, 0.5)
+#>   moderator coefficients ~ normal(0, 1)
 #>   study_sd1, study_sd2, es_sd1, es_sd2 ~ half-Cauchy(0, 0.25)
 ```
 
@@ -219,7 +284,7 @@ coef(lm(es2 ~ es1, d))["es1"]
 #> 0.5403474
 coef(gh_reg(d, es1, se1, es2, se2, rho = 0.8, seed = 1))["beta"]
 #>      beta 
-#> 0.3690296
+#> 0.3683608
 ```
 
 By default each simulated study contributes one pair, so the data follow the two-level model, with the heterogeneity at the study level (`study_sd1 = 0.25`), as a two-level fit reports it. To simulate three-level data, give studies several pairs and set the pair-level SDs `es_sd1` and `es_sd2` as well:
@@ -235,13 +300,13 @@ summary(fit3, diagnostics = FALSE)
 #> # A tibble: 7 × 5
 #>   term      estimate std.error ci.lower ci.upper
 #>   <chr>        <dbl>     <dbl>    <dbl>    <dbl>
-#> 1 beta        0.430     0.0611  0.310     0.546 
-#> 2 alpha       0.0408    0.0355 -0.0284    0.110 
-#> 3 mu          0.521     0.0279  0.466     0.575 
-#> 4 study_sd1   0.215     0.0238  0.171     0.264 
-#> 5 study_sd2   0.119     0.0138  0.0939    0.148 
-#> 6 es_sd1      0.149     0.0173  0.115     0.183 
-#> 7 es_sd2      0.0381    0.0197  0.00286   0.0750
+#> 1 beta        0.426     0.0592  0.308     0.539 
+#> 2 alpha       0.0431    0.0340 -0.0236    0.110 
+#> 3 mu          0.520     0.0283  0.464     0.578 
+#> 4 study_sd1   0.214     0.0232  0.170     0.262 
+#> 5 study_sd2   0.120     0.0137  0.0944    0.147 
+#> 6 es_sd1      0.148     0.0176  0.114     0.183 
+#> 7 es_sd2      0.0368    0.0201  0.00184   0.0753
 ```
 
 ## How the model is fit
@@ -263,7 +328,7 @@ with $u_{1k} \sim N(0, \sigma_{S1}^2)$, $u_{2k} \sim N(0, \sigma_{S2}^2)$, $\eps
 
 The study effects $u_{1k}$ and $u_{2k}$ capture clustering of the *true* effects within studies. The sampling errors of different pairs are assumed independent, even within a study. When a study reports several effect sizes from the same participants, their sampling errors are likely correlated as well, which the model does not account for.
 
-Rather than sampling every latent effect, the Stan program integrates $\theta$, $\epsilon$, and $u$ out analytically. Each pair contributes a $2 \times 2$ block and each study a rank-2 correction, handled with the Woodbury identity. The posterior is the same as that of the latent-variable program in the paper's appendix, but Stan samples only the seven hyperparameters. That makes fits fast and avoids the funnel geometry that causes divergent transitions when sampling error is large relative to the heterogeneity.
+Rather than sampling every latent effect, the Stan program integrates $\theta$, $\epsilon$, and $u$ out analytically. Each pair contributes a $2 \times 2$ block and each study a rank-2 correction, handled with the Woodbury identity. The posterior is the same as that of the latent-variable program in the paper's appendix, but Stan samples only the seven hyperparameters (plus any moderator coefficients). With moderators that interact with the endline effect, each pair has its own slope, so the study effects enter each pair through its own loading; the Woodbury step handles that the same way. That makes fits fast and avoids the funnel geometry that causes divergent transitions when sampling error is large relative to the heterogeneity.
 
 ## Reference
 

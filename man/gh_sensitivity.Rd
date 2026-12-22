@@ -19,8 +19,10 @@ to every pair of effect sizes.}
 
 \item{parameters}{Parameters to report: any of \code{"beta"}, \code{"alpha"}, \code{"mu"},
 \code{"study_sd1"}, \code{"study_sd2"}, and, for the three-level model, \code{"es_sd1"}
-and \code{"es_sd2"}. Every fit estimates all parameters; this only chooses
-which rows are kept. Unknown names are an error.}
+and \code{"es_sd2"}, and, with moderators, their \code{"beta:"}, \code{"alpha:"},
+and \code{"mu:"} terms, such as \code{"beta:peer_review"}. Every fit estimates all
+parameters; this only chooses which rows are kept. Unknown names are an
+error.}
 
 \item{ci.level}{Probability mass of the credible intervals.}
 }

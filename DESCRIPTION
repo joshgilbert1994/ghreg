@@ -1,6 +1,6 @@
 Package: ghreg
 Title: Persistence Meta-Regression Adjusted for Correlated Sampling Error
-Version: 0.2.2
+Version: 0.3.0
 Authors@R: 
     person("Joshua B.", "Gilbert", , "joshua_gilbert@gse.harvard.edu", role = c("aut", "cre"))
 Description: Fits the Bayesian persistence meta-regression of Gilbert and
@@ -11,8 +11,8 @@ Description: Fits the Bayesian persistence meta-regression of Gilbert and
     correlation between the sampling errors inflates it, so the naive slope
     can understate or overstate how much intervention effects persist.
     Supports multiple effect-size pairs per study, study-specific
-    sampling correlations, and sensitivity analysis over a range of assumed
-    correlations. Models are fit in 'Stan' through 'rstan' or 'cmdstanr'.
+    sampling correlations, moderators that can change the persistence
+    slope, and sensitivity analysis over a range of assumed correlations. Models are fit in 'Stan' through 'rstan' or 'cmdstanr'.
 License: MIT + file LICENSE
 URL: https://github.com/joshgilbert1994/ghreg, https://joshgilbert1994.github.io/ghreg/
 BugReports: https://github.com/joshgilbert1994/ghreg/issues

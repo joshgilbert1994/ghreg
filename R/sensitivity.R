@@ -9,8 +9,10 @@
 #'   to every pair of effect sizes.
 #' @param parameters Parameters to report: any of `"beta"`, `"alpha"`, `"mu"`,
 #'   `"study_sd1"`, `"study_sd2"`, and, for the three-level model, `"es_sd1"`
-#'   and `"es_sd2"`. Every fit estimates all parameters; this only chooses
-#'   which rows are kept. Unknown names are an error.
+#'   and `"es_sd2"`, and, with moderators, their `"beta:"`, `"alpha:"`,
+#'   and `"mu:"` terms, such as `"beta:peer_review"`. Every fit estimates all
+#'   parameters; this only chooses which rows are kept. Unknown names are an
+#'   error.
 #' @param ci.level Probability mass of the credible intervals.
 #' @return A tibble of class `gh_sensitivity`, with one row per value of `rho`
 #'   and parameter. The columns are `rho`, the columns of
@@ -28,7 +30,9 @@ gh_sensitivity <- function(..., rho = seq(0, 0.9, by = 0.1), parameters = "beta"
   # catch typos before fitting anything
   if (!is.character(parameters) || !length(parameters) || anyNA(parameters))
     stop("`parameters` must be a character vector of parameter names.", call. = FALSE)
-  .check_names(parameters, .gh_parameters, "Unknown `parameters`")
+  # moderator terms depend on the data, so they are checked after the first fit
+  .check_names(parameters[!grepl("^(beta|alpha|mu):", parameters)],
+               .gh_parameters, "Unknown `parameters`")
   out <- lapply(rho, function(rr) {
     f <- gh_reg(..., rho = !!rr)
     # es_sd1 and es_sd2 exist only in the three-level model
@@ -71,7 +75,10 @@ plot.gh_sensitivity <- function(x, parameter = "beta", ref = NULL,
   .check_names(parameter, unique(x$term), "Not in this sensitivity analysis")
   d <- as.data.frame(x[x$term == parameter, ])
   if (is.null(ylab))
-    ylab <- if (parameter == "beta") "Conditional persistence" else parameter
+    ylab <- if (parameter == "beta") "Conditional persistence"
+            else if (startsWith(parameter, "beta:"))
+              paste("Difference in conditional persistence,", sub("^beta:", "", parameter))
+            else parameter
   p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$rho, y = .data$estimate))
   if (!is.null(ref)) {
     p <- p + ggplot2::geom_hline(yintercept = ref, linetype = "dashed",

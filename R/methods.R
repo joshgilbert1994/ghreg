@@ -34,12 +34,20 @@ print.gh_reg <- function(x, ...) {
       else sprintf("varies, %s to %s (mean %s)", format(min(r), digits = 2),
                    format(max(r), digits = 2), format(mean(x$rho), digits = 2)),
       "\n", sep = "")
+  if (!is.null(x$mods)) {
+    cat("Moderators: ", .deparse_rhs(x$mods$mods), "\n", sep = "")
+    cat("Interacting with the endline effect: ",
+        if (is.null(x$mods$interact)) "none" else .deparse_rhs(x$mods$interact$formula),
+        "\n", sep = "")
+  }
   cat(sprintf("Backend: %s, %d chains x %d draws; %d divergent transitions\n\n",
               x$backend, posterior::nchains(x$draws), posterior::niterations(x$draws),
               x$divergences))
   print(x$summary, ...)
   invisible(x)
 }
+
+.deparse_rhs <- function(f) paste(deparse(f[[2]], width.cutoff = 500L), collapse = " ")
 
 #' @rdname gh_reg-methods
 #' @export

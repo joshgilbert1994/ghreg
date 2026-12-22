@@ -97,3 +97,53 @@ test_that("gh_sensitivity() rejects pair-level SDs in a two-level model", {
                                     chains = 1, iter_warmup = 200, iter_sampling = 200)),
     'Not in this 2-level model: "es_sd1"')
 })
+
+test_that("gh_reg() fits moderators and gh_slopes() summarizes the slopes", {
+  skip_if_no_backend(gh_backend())
+  set.seed(12)
+  d <- gh_simulate(n_studies = 80, pairs_per_study = 2, n = 300, rho = 0.6,
+                   x = rbinom(160, 1, 0.5), mu_x = 0.2, beta_x = -0.2,
+                   es_sd1 = 0.1, study_sd1 = 0.2)
+  d$grp <- factor(rep(c("a", "b"), 80))
+  fit <- suppressWarnings(
+    gh_reg(d, es1, se1, es2, se2, study = study, rho = 0.6, mods = ~ x + grp,
+           interact = ~ x, seed = 1, chains = 2))
+  expect_equal(fit$summary$term,
+               c("beta", "beta:x", "alpha", "alpha:x", "alpha:grpb", "mu", "mu:x",
+                 "mu:grpb", "study_sd1", "study_sd2", "es_sd1", "es_sd2"))
+  expect_lt(abs(coef(fit)[["beta:x"]] - -0.2), 0.12)
+  expect_lt(abs(coef(fit)[["mu:x"]] - 0.2), 0.1)
+  expect_output(print(fit), "Moderators: x \\+ grp\nInteracting with the endline effect: x")
+
+  s <- gh_slopes(fit)
+  expect_named(s, c("x", "estimate", "std.error", "ci.lower", "ci.upper"))
+  expect_equal(sort(s$x), c(0, 1))
+  b <- as_draws_df(fit)
+  expect_equal(s$estimate[s$x == 1], mean(b$beta + b$`beta:x`))
+  expect_equal(gh_slopes(fit, data.frame(x = 0.5))$estimate,
+               mean(b$beta + 0.5 * b$`beta:x`))
+  expect_error(gh_slopes(fit, data.frame(z = 1)), "not found")
+  expect_error(gh_slopes(fit, ci.level = 2), "between 0 and 1")
+
+  # without interactions every pair has the slope beta
+  f0 <- suppressWarnings(
+    gh_reg(d, es1, se1, es2, se2, rho = 0.6, mods = ~ x, chains = 1,
+           iter_warmup = 200, iter_sampling = 200, seed = 1))
+  expect_equal(f0$summary$term,
+               c("beta", "alpha", "alpha:x", "mu", "mu:x", "study_sd1", "study_sd2"))
+  expect_output(print(f0), "Interacting with the endline effect: none")
+  expect_error(gh_slopes(f0), "same conditional persistence")
+
+  # moderator terms in a sensitivity analysis
+  sens <- suppressWarnings(
+    gh_sensitivity(d, es1, se1, es2, se2, mods = ~ x, interact = TRUE,
+                   rho = c(0, 0.6), parameters = c("beta", "beta:x"), chains = 1,
+                   iter_warmup = 200, iter_sampling = 200, seed = 1))
+  expect_equal(sens$term, rep(c("beta", "beta:x"), 2))
+  expect_s3_class(plot(sens, parameter = "beta:x"), "ggplot")
+  expect_error(
+    suppressWarnings(gh_sensitivity(d, es1, se1, es2, se2, mods = ~ x, rho = 0.3,
+                                    parameters = "beta:z", chains = 1,
+                                    iter_warmup = 100, iter_sampling = 100)),
+    'Not in this 2-level model: "beta:z"')
+})

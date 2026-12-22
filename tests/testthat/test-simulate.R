@@ -54,3 +54,26 @@ test_that("the default heterogeneity is at the study level", {
   expect_true(all(tapply(d$theta1, d$study, function(x) diff(range(x))) < 1e-12))
   expect_gt(sd(d$theta1), 0)
 })
+
+test_that("gh_simulate() adds a moderator", {
+  set.seed(7)
+  x <- rep(0:1, 50)
+  d <- gh_simulate(n_studies = 100, pairs_per_study = 2, x = x, mu_x = 0.2,
+                   alpha_x = 0.1, beta_x = -0.2, study_sd1 = 0)
+  expect_named(d, c("study", "es_id", "n", "rho", "x", "es1", "se1", "es2", "se2",
+                    "theta1", "theta2"))
+  # one value per study is repeated on the study's pairs
+  expect_equal(d$x, rep(x, each = 2))
+  expect_equal(d$theta1, 0.5 + 0.2 * d$x)
+  expect_equal(d$theta2, 0.1 * d$x + (0.5 - 0.2 * d$x) * d$theta1)
+  # one value per pair is used as is
+  xk <- rep(0:1, 100)
+  expect_equal(gh_simulate(n_studies = 100, pairs_per_study = 2, x = xk)$x, xk)
+  # without a moderator the simulated data are unchanged
+  set.seed(8); a <- gh_simulate(n_studies = 20)
+  set.seed(8); b <- gh_simulate(n_studies = 20, x = rep(0, 20))
+  expect_equal(a, b[names(a)])
+  expect_error(gh_simulate(beta_x = 0.1), "`x`")
+  expect_error(gh_simulate(n_studies = 10, x = 1:3), "per study")
+  expect_error(gh_simulate(n_studies = 10, x = letters[1:10]), "numeric")
+})

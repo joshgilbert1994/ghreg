@@ -17,6 +17,7 @@ export(gh_prior)
 export(gh_reg)
 export(gh_sensitivity)
 export(gh_simulate)
+export(gh_slopes)
 importFrom(posterior,
   as_draws,
   as_draws_array,

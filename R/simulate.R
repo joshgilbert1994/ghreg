@@ -34,6 +34,13 @@
 #' the three-level model, give studies several pairs (`pairs_per_study` above
 #' 1) and set the pair-level SDs `es_sd1` or `es_sd2` above 0.
 #'
+#' To simulate a moderator, give its values in `x`, one per study or one per
+#' pair, and its effects in `mu_x`, `alpha_x`, and `beta_x`:
+#' \deqn{\theta_{1jk} = \mu + \mu_x x_{jk} + u_{1k} + \epsilon_{1jk}}{theta1_jk = mu + mu_x * x_jk + u1_k + eps1_jk}
+#' \deqn{\theta_{2jk} = \alpha + \alpha_x x_{jk} + (\beta + \beta_x x_{jk})\,\theta_{1jk} + u_{2k} + \epsilon_{2jk}.}{theta2_jk = alpha + alpha_x * x_jk + (beta + beta_x * x_jk) * theta1_jk + u2_k + eps2_jk.}
+#' These match the `mu:x`, `alpha:x`, and `beta:x` terms of
+#' `gh_reg(mods = ~ x, interact = TRUE)`.
+#'
 #' Each pair is simulated as its own trial, so sampling errors are independent
 #' across pairs, including pairs from the same study. In real meta-analyses,
 #' several effect sizes from one study often share participants, so their
@@ -57,9 +64,13 @@
 #' @param study_sd1 Between-study SD of the true endline effects.
 #' @param study_sd2 Between-study residual SD of the true follow-up effects,
 #'   given the true endline effects.
+#' @param x Optional numeric moderator: one value per study, or one per pair.
+#' @param mu_x,alpha_x,beta_x Effects of `x` on the mean true endline effect,
+#'   on the true follow-up effect given the true endline effect, and on the
+#'   conditional persistence.
 #' @return A data frame with one row per pair: `study`, `es_id`, `n`, `rho`,
-#'   the estimates `es1`, `se1`, `es2`, `se2`, and the true effects `theta1`
-#'   and `theta2`.
+#'   the moderator `x` (if given), the estimates `es1`, `se1`, `es2`, `se2`,
+#'   and the true effects `theta1` and `theta2`.
 #' @examples
 #' set.seed(1)
 #' d <- gh_simulate(n_studies = 100, n = 100, rho = 0.7)
@@ -71,10 +82,15 @@
 #' d3 <- gh_simulate(n_studies = 40, pairs_per_study = 3, rho = 0.7,
 #'                   es_sd1 = 0.15, study_sd1 = 0.2, study_sd2 = 0.05)
 #' table(table(d3$study))
+#'
+#' # a study-level dummy moderator that lowers persistence by 0.2
+#' dx <- gh_simulate(n_studies = 100, x = rbinom(100, 1, 0.5), beta_x = -0.2)
+#' head(dx)
 #' @export
 gh_simulate <- function(n_studies = 50, pairs_per_study = 1, n = 100, rho = 0.5,
                         mu = 0.5, alpha = 0, beta = 0.5, es_sd1 = 0,
-                        es_sd2 = 0, study_sd1 = 0.25, study_sd2 = 0) {
+                        es_sd2 = 0, study_sd1 = 0.25, study_sd2 = 0, x = NULL,
+                        mu_x = 0, alpha_x = 0, beta_x = 0) {
   pairs_per_study <- rep_len(pairs_per_study, n_studies)
   if (any(pairs_per_study < 1)) stop("`pairs_per_study` must be at least 1.", call. = FALSE)
   study <- rep(seq_len(n_studies), pairs_per_study)
@@ -92,17 +108,34 @@ gh_simulate <- function(n_studies = 50, pairs_per_study = 1, n = 100, rho = 0.5,
     stop("`es_sd1`, `es_sd2`, `study_sd1`, and `study_sd2` must each be a single ",
          "number >= 0.", call. = FALSE)
 
+  fx <- c(mu_x = mu_x, alpha_x = alpha_x, beta_x = beta_x)
+  if (!is.numeric(fx) || length(fx) != 3 || anyNA(fx))
+    stop("`mu_x`, `alpha_x`, and `beta_x` must each be a single number.", call. = FALSE)
+  if (is.null(x)) {
+    if (any(fx != 0)) stop("Give the moderator's values in `x`.", call. = FALSE)
+    xk <- rep(0, K)
+  } else {
+    if (!is.numeric(x) || anyNA(x))
+      stop("`x` must be numeric, without missing values.", call. = FALSE)
+    if (length(x) == n_studies) xk <- x[study]
+    else if (length(x) == K) xk <- x
+    else stop("`x` must have one value per study (", n_studies, ") or per pair (",
+              K, ").", call. = FALSE)
+  }
+
   u1 <- stats::rnorm(n_studies, 0, study_sd1)[study]
   u2 <- stats::rnorm(n_studies, 0, study_sd2)[study]
-  theta1 <- mu + u1 + stats::rnorm(K, 0, es_sd1)
-  theta2 <- alpha + beta * theta1 + u2 + stats::rnorm(K, 0, es_sd2)
+  theta1 <- mu + mu_x * xk + u1 + stats::rnorm(K, 0, es_sd1)
+  theta2 <- alpha + alpha_x * xk + (beta + beta_x * xk) * theta1 + u2 +
+    stats::rnorm(K, 0, es_sd2)
 
   es <- t(vapply(seq_len(K), function(i)
     .sim_trial(n[i], theta1[i], theta2[i], rho[i]), numeric(4)))
 
-  data.frame(study = study, es_id = seq_len(K), n = n, rho = rho,
-             es1 = es[, 1], se1 = es[, 2], es2 = es[, 3], se2 = es[, 4],
-             theta1 = theta1, theta2 = theta2)
+  out <- data.frame(study = study, es_id = seq_len(K), n = n, rho = rho)
+  if (!is.null(x)) out$x <- xk
+  cbind(out, data.frame(es1 = es[, 1], se1 = es[, 2], es2 = es[, 3], se2 = es[, 4],
+                        theta1 = theta1, theta2 = theta2))
 }
 
 # One trial: difference in means with its OLS standard error, at both times.
